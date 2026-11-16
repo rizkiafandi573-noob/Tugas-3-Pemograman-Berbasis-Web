@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SITTA - Bahan Ajar UT (Tugas Praktik 3)</title>
+<link rel="stylesheet" href="assets/css/style.css"></head>
+<body>
+<div id="app" v-cloak>
+  <header class="top"><h1>SITTA Bahan Ajar UT</h1></header>
+  <nav class="tabs">
+    <button :class="{on: tab==='stok'}" @click="tab='stok'">Stok</button>
+    <button :class="{on: tab==='tracking'}" @click="tab='tracking'">Tracking DO</button>
+    <button :class="{on: tab==='order'}" @click="tab='order'">Pemesanan</button>
+  </nav>
+  <main>
+    <div v-if="error" class="panel err">{{ error }}</div>
+    <div v-else-if="loading" class="panel empty">Memuat data...</div>
+    <template v-else>
+      <section v-show="tab==='stok'">
+        <ba-stock-table :items="state.stok" :upbjj-list="state.upbjjList" :kategori-list="state.kategoriList"
+          @save="saveStok" @remove="removeStok"></ba-stock-table>
+      </section>
+      <section v-show="tab==='tracking'">
+        <do-tracking :data="state.tracking" :ekspedisi="state.pengirimanList" :paket="state.paket" @progress="addProgress"></do-tracking>
+      </section>
+      <section v-show="tab==='order'">
+        <order-form :paket="state.paket" :ekspedisi="state.pengirimanList" :stok="state.stok"
+          :existing="state.tracking" @created="handleNewDO"></order-form>
+      </section>
+    </template>
+  </main>
+  <app-modal ref="modal"></app-modal>
+</div>
+
+<!-- Urutan script penting -->
+<script src="https://cdn.jsdelivr.net/npm/vue@2.7.16/dist/vue.js"></script>
+<script src="js/filters.js"></script>
+<script src="js/services/api.js"></script>
+<script src="js/components/status-badge.js"></script>
+<script src="js/components/app-modal.js"></script>
+<script src="js/components/stock-table.js"></script>
+<script src="js/components/do-tracking.js"></script>
+<script src="js/components/order-form.js"></script>
+<script src="js/app.js"></script>
+</body></html>

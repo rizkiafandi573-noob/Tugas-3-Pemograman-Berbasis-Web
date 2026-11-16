@@ -1,0 +1,49 @@
+<div>
+  <section class="panel">
+    <h2>Cari Delivery Order</h2>
+    <div class="row" @keyup.enter="cari" @keyup.esc="reset">
+      <label>Nomor DO atau NIM
+        <input v-model="query" placeholder="contoh: DO2025-001 atau 123456789"></label>
+      <button @click="cari">Cari</button>
+      <button class="ghost" @click="reset">Reset</button>
+    </div>
+    <p class="note">Enter untuk mencari, Esc untuk mengosongkan pencarian.</p>
+    <p class="note" v-show="notice">{{ notice }}</p>
+  </section>
+
+  <section class="panel wrap">
+    <h2>Daftar DO ({{ hasil.length }})</h2>
+    <table>
+      <thead><tr><th>#</th><th>No. DO</th><th>Mahasiswa</th><th>Tanggal kirim</th><th>Total</th><th>Status</th><th></th></tr></thead>
+      <tbody>
+        <template v-for="(d, i) in hasil">
+          <tr :key="d.noDO">
+            <td>{{ i + 1 }}</td><td><b>{{ d.noDO }}</b></td>
+            <td>{{ d.nama }}<br><span class="note">{{ d.nim }}</span></td>
+            <td>{{ d.tanggalKirim | tanggal }}</td><td>{{ d.total | rupiah }}</td>
+            <td>
+              <span v-if="d.status === 'Selesai'" class="s-aman">✔ {{ d.status }}</span>
+              <span v-else-if="d.status === 'Dalam Perjalanan'" class="s-tipis">➜ {{ d.status }}</span>
+              <span v-else>{{ d.status }}</span>
+            </td>
+            <td><button class="ghost" @click="toggle(d.noDO)">{{ open === d.noDO ? 'Tutup' : 'Detail' }}</button></td>
+          </tr>
+          <tr :key="d.noDO + '-detail'" v-show="open === d.noDO">
+            <td colspan="7">
+              <dl class="kv"><template v-for="(val, key) in ringkas(d)"><dt :key="key">{{ key }}</dt><dd :key="key + '-v'">{{ val }}</dd></template></dl>
+              <b>Perjalanan</b>
+              <ul class="tl"><li v-for="(p, idx) in d.perjalanan" :key="idx"><b>{{ p.waktu }}</b> - {{ p.keterangan }}</li></ul>
+              <div class="row" style="margin-top:.6rem" @keyup.enter="tambahProgress(d)">
+                <label>Tambah progress (Enter untuk simpan)
+                  <input v-model="notes[d.noDO]" :class="{bad: noteErr[d.noDO]}" placeholder="contoh: Tiba di kantor tujuan">
+                  <span class="err" v-if="noteErr[d.noDO]">{{ noteErr[d.noDO] }}</span></label>
+                <button @click="tambahProgress(d)">Tambah</button>
+              </div>
+            </td>
+          </tr>
+        </template>
+      </tbody>
+    </table>
+    <div v-if="hasil.length === 0" class="empty">DO tidak ditemukan. Tekan Esc untuk menampilkan semua DO.</div>
+  </section>
+</div>

@@ -1,0 +1,30 @@
+<section class="panel" @keyup.enter="kirim">
+  <h2>Pemesanan bahan ajar (buat DO baru)</h2>
+  <p class="note">Nomor DO otomatis: <b>{{ nomorBaru }}</b>. Tekan Enter untuk menyimpan.</p>
+  <div v-if="pesan" class="ok">{{ pesan }}</div>
+  <div class="row">
+    <label>NIM <input v-model.trim="form.nim" :class="{bad: errors.nim}" inputmode="numeric"><span class="err" v-if="errors.nim">{{ errors.nim }}</span></label>
+    <label>Nama <input v-model="form.nama" :class="{bad: errors.nama}"><span class="err" v-if="errors.nama">{{ errors.nama }}</span></label>
+    <label>Ekspedisi
+      <select v-model="form.ekspedisi" :class="{bad: errors.ekspedisi}"><option value="">Pilih ekspedisi</option>
+        <option v-for="p in ekspedisi" :key="p.kode" :value="p.kode">JNE {{ p.nama }}</option></select>
+      <span class="err" v-if="errors.ekspedisi">{{ errors.ekspedisi }}</span></label>
+  </div>
+  <div class="row" style="margin-top:.8rem">
+    <label>Paket bahan ajar
+      <select v-model="form.paket" :class="{bad: errors.paket}"><option value="">Pilih paket</option>
+        <option v-for="p in paket" :key="p.kode" :value="p.kode">{{ p.kode }} - {{ p.nama }}</option></select>
+      <span class="err" v-if="errors.paket">{{ errors.paket }}</span></label>
+    <label>Tanggal kirim
+      <input type="date" v-model="form.tanggalKirim" :class="{bad: errors.tanggalKirim}">
+      <span class="note">{{ form.tanggalKirim | tanggal }}</span>
+      <span class="err" v-if="errors.tanggalKirim">{{ errors.tanggalKirim }}</span></label>
+    <label style="flex:none;min-width:0"><span>&nbsp;</span><button class="ghost" @click="form.tanggalKirim = hariIni()">Hari ini</button></label>
+    <label>Total harga <input :value="totalText" readonly></label>
+  </div>
+  <div class="detail" v-if="paketDipilih">
+    <b>Isi {{ paketDipilih.nama }}</b>
+    <ul class="tl"><li v-for="(k, i) in paketDipilih.isi" :key="k">{{ i + 1 }}. {{ k }} - {{ judulDari(k) }}</li></ul>
+  </div>
+  <p style="margin:.9rem 0 0"><button @click="kirim">Buat DO</button></p>
+</section>

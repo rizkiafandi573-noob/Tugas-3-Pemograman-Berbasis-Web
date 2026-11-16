@@ -1,0 +1,10 @@
+<div class="overlay" v-if="visible" @click.self="close(false)">
+  <div class="modal" role="dialog" aria-modal="true">
+    <h2>Konfirmasi</h2>
+    <p>{{ message }}</p>
+    <div class="acts">
+      <button class="ghost" @click="close(false)">Batal</button>
+      <button class="danger" @click="close(true)">Ya, hapus</button>
+    </div>
+  </div>
+</div>

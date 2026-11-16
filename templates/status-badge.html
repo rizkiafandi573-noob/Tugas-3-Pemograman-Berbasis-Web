@@ -1,0 +1,5 @@
+<span class="badge" :class="'s-' + status.key" tabindex="0"
+      @mouseenter="tip = true" @mouseleave="tip = false" @focus="tip = true" @blur="tip = false">
+  {{ status.icon }} {{ status.label }}
+  <span class="tip" v-show="tip && note" v-html="note"></span>
+</span>

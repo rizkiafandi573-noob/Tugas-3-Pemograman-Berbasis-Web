@@ -1,0 +1,62 @@
+<div>
+  <section class="panel">
+    <h2>Filter dan urutan</h2>
+    <div class="row">
+      <label>UT-Daerah
+        <select v-model="filter.upbjj"><option value="">Semua UT-Daerah</option>
+          <option v-for="u in upbjjList" :key="u" :value="u">{{ u }}</option></select></label>
+      <label v-if="filter.upbjj">Kategori Mata Kuliah
+        <select v-model="filter.kategori"><option value="">Semua kategori</option>
+          <option v-for="k in kategoriOptions" :key="k" :value="k">{{ k }}</option></select></label>
+      <label>Urutkan
+        <select v-model="sortBy"><option value="">Tanpa urutan</option>
+          <option value="judul">Judul</option><option value="qty">Stok</option><option value="harga">Harga</option></select></label>
+      <label v-if="sortBy">Arah
+        <select v-model="sortDir"><option value="asc">Naik</option><option value="desc">Turun</option></select></label>
+      <label class="chk"><input type="checkbox" v-model="filter.reorder"> Perlu re-order (stok &lt; safety atau 0)</label>
+      <button class="ghost" @click="resetFilter">Reset filter</button>
+    </div>
+    <p class="note" v-if="!filter.upbjj">Pilih UT-Daerah untuk menampilkan filter kategori.</p>
+    <p class="note" v-show="notice">{{ notice }}</p>
+  </section>
+
+  <section class="panel wrap">
+    <table>
+      <thead><tr><th>#</th><th>Kode / Mata Kuliah</th><th>Kategori</th><th>UT-Daerah</th><th>Rak</th><th>Harga</th><th>Stok</th><th>Safety</th><th>Status</th><th></th></tr></thead>
+      <tbody>
+        <tr v-for="(s, i) in filtered" :key="s.kode">
+          <td>{{ i + 1 }}</td>
+          <td><b>{{ s.kode }}</b><br>{{ s.judul }}</td>
+          <td>{{ s.kategori }}</td><td>{{ s.upbjj }}</td><td>{{ s.lokasiRak }}</td>
+          <td>{{ s.harga | rupiah }}</td><td>{{ s.qty | buah }}</td><td>{{ s.safety | buah }}</td>
+          <td><status-badge :qty="s.qty" :safety="s.safety" :note="s.catatanHTML"></status-badge></td>
+          <td><button class="ghost" @click="mulaiEdit(s)">Edit</button>
+              <button class="ghost" @click="hapus(s)" title="Hapus">🗑 Hapus</button></td>
+        </tr>
+      </tbody>
+    </table>
+    <div v-if="filtered.length === 0" class="empty">Tidak ada bahan ajar yang cocok. Ubah atau reset filter.</div>
+  </section>
+
+  <section class="panel" @keyup.enter="simpan">
+    <h2>{{ editKode ? 'Ubah stok ' + editKode : 'Tambah bahan ajar baru' }}</h2>
+    <p class="note">Tekan Enter di salah satu kolom untuk menyimpan.</p>
+    <div class="row">
+      <label>Kode <input v-model.trim="form.kode" :class="{bad: errors.kode}" :disabled="!!editKode"><span class="err" v-if="errors.kode">{{ errors.kode }}</span></label>
+      <label>Judul <input v-model.trim="form.judul" :class="{bad: errors.judul}"><span class="err" v-if="errors.judul">{{ errors.judul }}</span></label>
+      <label>Kategori <select v-model="form.kategori" :class="{bad: errors.kategori}"><option value="">Pilih</option><option v-for="k in kategoriList" :key="k">{{ k }}</option></select><span class="err" v-if="errors.kategori">{{ errors.kategori }}</span></label>
+      <label>UT-Daerah <select v-model="form.upbjj" :class="{bad: errors.upbjj}"><option value="">Pilih</option><option v-for="u in upbjjList" :key="u">{{ u }}</option></select><span class="err" v-if="errors.upbjj">{{ errors.upbjj }}</span></label>
+    </div>
+    <div class="row" style="margin-top:.8rem">
+      <label>Lokasi rak <input v-model.trim="form.lokasiRak" :class="{bad: errors.lokasiRak}"><span class="err" v-if="errors.lokasiRak">{{ errors.lokasiRak }}</span></label>
+      <label>Harga (Rp) <input type="number" v-model.number="form.harga" :class="{bad: errors.harga}"><span class="err" v-if="errors.harga">{{ errors.harga }}</span></label>
+      <label>Stok <input type="number" v-model.number="form.qty" :class="{bad: errors.qty}"><span class="err" v-if="errors.qty">{{ errors.qty }}</span></label>
+      <label>Safety stock <input type="number" v-model.number="form.safety" :class="{bad: errors.safety}"><span class="err" v-if="errors.safety">{{ errors.safety }}</span></label>
+      <label>Catatan (HTML sederhana) <input v-model="form.catatanHTML"></label>
+    </div>
+    <p style="margin:.9rem 0 0">
+      <button @click="simpan">{{ editKode ? 'Simpan perubahan' : 'Tambah data' }}</button>
+      <button class="ghost" v-if="editKode" @click="batal">Batal</button>
+    </p>
+  </section>
+</div>

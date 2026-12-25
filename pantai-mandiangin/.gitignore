@@ -1,2 +1,8 @@
 .potret/
 .riwayat/
+.bag*.mp4
+.plan.json
+.daftar.txt
+.mix.m4a
+__pycache__/
+*-cek.mp4

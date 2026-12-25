@@ -15,15 +15,11 @@
 <!--@SCRIPT-->
 /* PANTAI MANDIANGIN · gaya Dunia Stickman Drone, set "Pantai Pagi" · semua gerak dihitung dari t */
 /* == 0. NASKAH & WAKTU =============================================================== */
-const KATA_CONTOH = [
-  { w: 'Pernah', t0: .3, t1: .6 }, { w: 'dengar', t0: .65, t1: .95 }, { w: 'Pantai', t0: 1.0, t1: 1.35 }, { w: 'Mandiangin?', t0: 1.4, t1: 2.1 },
-  { w: 'Letaknya', t0: 2.45, t1: 2.9 }, { w: 'di', t0: 2.95, t1: 3.05 }, { w: 'Kinali,', t0: 3.1, t1: 3.6 }, { w: 'Pasaman', t0: 3.75, t1: 4.2 }, { w: 'Barat,', t0: 4.25, t1: 4.7 },
-  { w: 'langsung', t0: 5.0, t1: 5.45 }, { w: 'menghadap', t0: 5.5, t1: 6.0 }, { w: 'Samudra', t0: 6.05, t1: 6.5 }, { w: 'Hindia.', t0: 6.55, t1: 7.1 }
-];
-const KATA_PAKAI = (window.KATA && window.KATA.length) ? window.KATA : KATA_CONTOH;
-const kt = (w, n = 0, cad = 0) => { const s = KATA_PAKAI.filter(k => k.w.toLowerCase().replace(/[^a-z0-9]/g, '').startsWith(w)); return s[n] ? s[n].t0 : cad; };
-const AKHIR_VO = KATA_PAKAI[KATA_PAKAI.length - 1].t1;
-const WAKTU = { cebur: 1.5, s2: kt('letaknya', 0, 2.45) - .12, kinali: kt('kinali', 0, 3.1), s3: kt('langsung', 0, 5) - .12, hindia: kt('samudra', 0, 6.05), dur: AKHIR_VO + 1.1 };
+/* semua waktu dari kata.js (dibuat susun_waktu.py dari klip ElevenLabs) */
+const KATA_PAKAI = window.KATA, KL = window.KLIP.map(k => k.at);
+const kt = (w, n = 0) => KATA_PAKAI.filter(k => k.w.toLowerCase().replace(/[^a-z0-9]/g, '').startsWith(w))[n].t0;
+const WAKTU = { cebur: 1.5, s2: KL[1] - .12, s3: kt('langsung') - .12, hindia: kt('samudra'), s4: KL[2] - .1, s4b: kt('perahu') - .1, s5: KL[3] - .1, s5b: kt('duduk') - .1, s5c: kt('jalan') - .32,
+  s6: KL[4] - .1, s6b: kt('jangan') - .1, s7: KL[5] - .1, s8: KL[6] - .1, dur: window.DUR };
 
 /* == 1. PALET, KOSTUM, CAHAYA ======================================================== */
 const PI = Math.PI, TAU = PI * 2;
@@ -95,19 +91,19 @@ function aturBayangan(pusat, uk) {
 /* langit: gradien + cahaya matahari + awan tipis tercat (tanpa gambar luar) */
 const LANGIT = new THREE.Mesh(new THREE.SphereGeometry(1800, 32, 16), new THREE.ShaderMaterial({
   side: THREE.BackSide, depthWrite: false, fog: false,
-  uniforms: { uSun: { value: ARAH_SURYA }, uT: UT, cA: { value: new THREE.Color(PAL.langitAtas) }, cT: { value: new THREE.Color(PAL.langitTengah) }, cU: { value: new THREE.Color(PAL.ufuk) } },
+  uniforms: { uSj: { value: 0 }, uSun: { value: ARAH_SURYA }, uT: UT, cA: { value: new THREE.Color(PAL.langitAtas) }, cT: { value: new THREE.Color(PAL.langitTengah) }, cU: { value: new THREE.Color(PAL.ufuk) } },
   vertexShader: `varying vec3 vD; void main(){ vD = normalize(position); vec4 p = projectionMatrix*modelViewMatrix*vec4(position,1.); gl_Position = p.xyww; }`,
-  fragmentShader: `uniform vec3 uSun, cA, cT, cU; uniform float uT; varying vec3 vD;
+  fragmentShader: `uniform vec3 uSun, cA, cT, cU; uniform float uT, uSj; varying vec3 vD;
     float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
     float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
     float fbm(vec2 p){float s=0.,a=.5;for(int i=0;i<5;i++){s+=a*n(p);p*=2.03;a*=.5;}return s;}
     void main(){ vec3 d = normalize(vD); float y = d.y;
       vec3 c = mix(cU, cT, smoothstep(-.02, .22, y)); c = mix(c, cA, smoothstep(.22, .75, y));
-      float s = max(dot(d, normalize(uSun)), 0.); c += vec3(1.,.82,.55)*pow(s, 7.)*.28 + vec3(1.,.93,.75)*pow(s, 60.)*.5; c = mix(c, vec3(1.,.97,.88), smoothstep(.9985,.9992,s));
+      float s = max(dot(d, normalize(uSun)), 0.); c += (vec3(1.,.82,.55)*pow(s, 7.)*.28 + vec3(1.,.93,.75)*pow(s, 60.)*.5)*(1. - .8*uSj); c = mix(c, mix(vec3(1.,.97,.88), vec3(1.,.95,.66), uSj), smoothstep(mix(.9985, .9962, uSj), mix(.9992, .9965, uSj), s)); c = mix(c, vec3(1.,.72,.36), uSj*.5*smoothstep(.985,.9962,s)*(1.-step(.9962,s)));
       vec2 uv = d.xz/(max(y,.04)+.12)*1.25 + vec2(uT*.006, 0.);
       float cl = smoothstep(.56, .78, fbm(uv*1.1 + vec2(3.,7.))) * smoothstep(.03, .2, y) * (1.-smoothstep(.55,.9,y));
       vec3 cw = mix(vec3(1.,.93,.84), vec3(1.), smoothstep(.6,.9,fbm(uv*1.1+vec2(3.2,7.3))));
-      c = mix(c, cw, cl*.85);
+      c = mix(c, cw, cl*.85*(1. - smoothstep(.98, .995, s)*uSj));
       gl_FragColor = vec4(c, 1.); }`
 }));
 LANGIT.renderOrder = -10; LANGIT.frustumCulled = false; DUNIA.add(LANGIT);
@@ -461,7 +457,7 @@ function gambarTokoh(c, tk, t, s) {
   /* --- wajah --- */
   const fx = hx + h * r * .4, es = r * .36 * (1 - ah * .3), ey = hy + r * .02 + (s.lirikY || 0) * r * .05;
   const lx = (s.lirik || 0) * r * .04;
-  const kedip = (((t + tk.f0 * 1.7) % 3.3) < .11) && eks.mata !== 'kaget';
+  const kedip = (((t + tk.f0 * 1.7 + 330) % 3.3) < .11) && eks.mata !== 'kaget';
   for (const sd of [-1, 1]) {
     const ex = fx + sd * es * (1 - (sd === -sg ? ah * .25 : 0)), sc = (sd === -sg ? 1 - ah * .3 : 1);
     c.fillStyle = TT; c.strokeStyle = TT;
@@ -683,16 +679,17 @@ const LAUT = (() => { const nx = 150, nz = 210, v = [], ix = []; for (let j = 0;
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(v, 3)); g.setIndex(ix);
   const col = h => ({ value: new THREE.Color(h) });
   const m = new THREE.Mesh(g, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide,
-    uniforms: { uT: UT, c0: col(PAL.lautDangkal), c1: col(PAL.lautTengah), c2: col(PAL.lautDalam), cU: col(PAL.ufuk), uSun: { value: ARAH_SURYA } },
-    vertexShader: `uniform float uT; varying vec3 vP; varying float vR, vH, vF, vS;
+    uniforms: { uB: { value: new THREE.Vector2(0, 0) }, uSenja: { value: 0 }, uT: UT, c0: col(PAL.lautDangkal), c1: col(PAL.lautTengah), c2: col(PAL.lautDalam), cU: col(PAL.ufuk), uSun: { value: ARAH_SURYA } },
+    vertexShader: `uniform float uT; uniform vec2 uB; varying vec3 vP; varying float vR, vH, vF, vS;
       vec2 gel(float r, float x){ float h = 0., f = 0.; for(int i = 0; i < 4; i++){ float fi = float(i);
           float ph = fract(uT/${(PERIODE * 4).toFixed(3)} + fi*.25 + .022*sin(x*.06 + fi*2.1) + .008*sin(x*.31 + fi)); float c = mix(36., -1., ph);
           float env = smoothstep(.05, .5, ph)*(1.-smoothstep(.8, 1., ph)), d = r - c, w = d < 0. ? .75 : 2.3; h += env*.5*exp(-d*d/(w*w));
           f += smoothstep(.5, .68, ph)*(smoothstep(-1.3, -.5, d)*(1.-smoothstep(.1, 2.6, d))); }
+        { float d = r - uB.y + .5*sin(x*.35), w = d < 0. ? .8 : 2.6; h += uB.x*exp(-d*d/(w*w)); f += smoothstep(.25, .7, uB.x)*smoothstep(-1., -.35, d)*(1.-smoothstep(.0, 2.2, d)); }
         h += .035*sin(r*.9 + uT*1.3 + x*.4) + .03*sin(x*.7 - uT); return vec2(h, f); }
       void main(){ vec3 p = position; float gp = min(p.x*p.x*.0013, 70.); float r = p.z; p.z += gp; vec2 g = gel(r, p.x); float dk = smoothstep(-1., 4., r);
         float pasir = r < 0. ? -.9 - r*.0833 : -.9 - r*.069; p.y = max(-.9 + g.x*dk, pasir + .02); vR = r; vH = g.x; vF = g.y; vS = gel(r - .35, p.x).x - gel(r + .35, p.x).x; vP = p; gl_Position = projectionMatrix*viewMatrix*vec4(p, 1.); }`,
-    fragmentShader: `uniform float uT; uniform vec3 c0, c1, c2, cU, uSun; varying vec3 vP; varying float vR, vH, vF, vS;
+    fragmentShader: `uniform float uT, uSenja; uniform vec3 c0, c1, c2, cU, uSun; varying vec3 vP; varying float vR, vH, vF, vS;
       float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);} float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
       void main(){ float tepi = -1.15 + 1.0*sin(uT*${(TAU / PERIODE).toFixed(4)} + vP.x*.12) + .5*(n(vec2(vP.x*.7, uT*.25))-.5) + .22*(n(vec2(vP.x*3., uT*.4))-.5); float e = vR - tepi; if(e < 0.) discard;
         vec3 c = mix(c0, c1, smoothstep(.5, 13., vR)); c = mix(c, c2, smoothstep(14., 90., vR)); float J = distance(cameraPosition, vP);
@@ -701,18 +698,20 @@ const LAUT = (() => { const nx = 150, nz = 210, v = [], ix = []; for (let j = 0;
         float kil = n(vec2(vP.x*2.2, vR*5. + uT*1.6)); c += step(.93, kil)*.35*(1.-smoothstep(10., 70., J));
         float bu = n(vP.xz*vec2(1.7, 2.3) + vec2(uT*.2, uT*.7))*.6 + n(vP.xz*5.3 - uT*.3)*.4;
         float busa = step(.62 - .5*clamp(vF, 0., 1.), bu)*step(.12, vF); busa = max(busa, 1.-smoothstep(.12, .3, e + (bu-.5)*.35)); busa = max(busa, step(.66, bu)*(1.-smoothstep(1., 3.4, e)));
-        c = mix(c, vec3(1.), busa*.94); c = mix(c, cU, smoothstep(160., 1300., J)*.75);
+        if(uSenja > .01){ vec3 V = normalize(vP - cameraPosition); float az = dot(normalize(V.xz), normalize(uSun.xz)); float jl = smoothstep(.93, 1., az)*step(.42, n(vec2(vP.x*1.1, vR*(2.6 - 2.2*smoothstep(20., 200., J)) + uT*1.4))); c = mix(c, vec3(1., .78, .42), jl*.75*uSenja); }
+        c = mix(c, mix(vec3(1.), vec3(1., .84, .72), uSenja), busa*.94); c = mix(c, cU, smoothstep(160., 1300., J)*.75);
         float a = max(mix(.5, .97, smoothstep(0., 6., vR)), busa*.95); gl_FragColor = vec4(c, a); }` }));
   m.frustumCulled = false; m.renderOrder = 2; DUNIA.add(m); sembunyiNormal(m); return m; })();
 
 /* == 7. PEMERAN & KEHIDUPAN ========================================================== */
 const A = new Tokoh('kaosBata', { res: 470, fase: .2 }), Bk = new Tokoh('kaosDaun', { res: 440, fase: 1.3 }), Cc = new Tokoh('kaosLangit', { res: 440, fase: 2.1 });
-const NEL = new Tokoh('nelayan', { ukuran: 'dewasa', res: 400, fase: .6 }), IBU = new Tokoh('ibu', { ukuran: 'dewasa', res: 220, fase: 1.1 }), KAKEK = new Tokoh('kakek', { ukuran: 'dewasa', res: 220, fase: 2.2 });
+const NEL = new Tokoh('nelayan', { ukuran: 'dewasa', res: 400, fase: .6 }), IBU = new Tokoh('ibu', { ukuran: 'dewasa', res: 380, fase: 1.1 }), KAKEK = new Tokoh('kakek', { ukuran: 'dewasa', res: 380, fase: 2.2 });
 const LATAR = ['kaosKrem', 'kaosKoral', 'kaosMustard', 'kaosBelang', 'rompiSarung', 'kaosDaun', 'kaosLangit', 'kaosKoral'].map((k, i) => new Tokoh(k, { res: 200, fase: i * .8 }));
+const DORONG = new Tokoh('petani', { ukuran: 'dewasa', res: 340, fase: 1.9 });
 const NEL2 = new Tokoh('nelayan', { ukuran: 'dewasa', res: 180, fase: 2.6 }), NEL3 = new Tokoh('petani', { ukuran: 'dewasa', res: 180, fase: 1.6 });
 const segi = u => 1 - Math.abs(((u % 1) + 1) % 1 * 2 - 1);
 const di = (x, z, y = 0) => [x, tanah(x, z) + y, z];
-function lariBolak(tk, t, x0, pj, z, T, f, eks) { if (tk.st) return; const u = (t + f) / T, x = x0 + pj * segi(u), d = ((u % 1) < .5) ? 1 : -1; tk.st = { p: di(x, z), lihat: V3(x + d * 5, 0, z), lari: 1, fase: t * 2.7 + f, eks, tangan: [[-14, 104 + Math.sin(t * 9) * 4], [14, 104]] }; }
+function lariBolak(tk, t, x0, pj, z, T, f, eks) { if (tk.st) return; const u = (t + f) / T, x = x0 + pj * segi(u), d = (((u % 1) + 1) % 1 < .5) ? 1 : -1; tk.st = { p: di(x, z), lihat: V3(x + d * 5, 0, z), lari: 1, fase: t * 2.7 + f, eks, tangan: [[-14, 104 + Math.sin(t * 9) * 4], [14, 104]] }; }
 function kehidupan(t) {
   lariBolak(LATAR[0], t, -6, 9, -7.2, 7, 1, 'tawa'); lariBolak(LATAR[1], t, -7.4, 9, -7, 7, 1, 'senang');
   { const lo = Math.max(0, Math.sin(t * 4.8 + 1)); if (!LATAR[2].st) LATAR[2].st = { p: di(-3.2, -10.6), hadap: .2, lompat: lo, naik: lo * .28, eks: 'tawa', tangan: [[-15, 112], [15, 114]] }; }
@@ -721,7 +720,7 @@ function kehidupan(t) {
   { const lo = Math.max(0, Math.sin(t * 5.1)); if (!LATAR[6].st) LATAR[6].st = { p: di(-9, 3), hadap: .3, lompat: lo, naik: lo * .25, eks: 'tawa', tangan: [[-15, 112], [15, 110]] }; }
   if (!LATAR[7].st) LATAR[7].st = { p: di(-10.6, 3.4), hadap: .5, eks: 'tawa', tangan: [[14, 70 + Math.sin(t * 8) * 22], [16, 60 + Math.sin(t * 8) * 22]] };
   if (!IBU.st) IBU.st = { p: di(3.1, -11.5), hadap: -.2, eks: 'senang', tangan: [[-22, 150 + Math.sin(t * 6) * 8], [16, 70]] };
-  if (!KAKEK.st) KAKEK.st = { p: [-4.2, .42, -12.4], hadap: .2, jongkok: .6, eks: 'senang', tangan: [[-10, 50], [14, 62 + Math.sin(t * 3) * 6]] };
+  if (!KAKEK.st) KAKEK.st = { p: [-4.2, .06, -12.02], hadap: .2, eks: 'senang', tangan: [[-10, 50], [14, 62 + Math.sin(t * 3) * 6]] };
   if (!NEL2.st) NEL2.st = { p: di(18.6, -9.6), hadap: .3, eks: 'netral', tangan: [[-12, 120 + Math.sin(t * 3) * 8], [16, 128 + Math.cos(t * 3) * 8]] };
   for (const { m, d, i } of PERAHU) if (d[3]) { m.position.y = LAUT_Y - .22 + Math.sin(t * 1.5 + i) * .1; m.rotation.set(Math.sin(t * 1.2 + i * 2) * .06, d[2] + Math.sin(t * .3 + i) * .06, Math.sin(t * 1.5 + i) * .05); }
   if (!NEL3.st) { const m = PERAHU[3].m; NEL3.st = { p: [m.position.x + .8, m.position.y + .3, m.position.z - .3], hadap: -.3, eks: 'senang', tangan: [[-18, 185 + Math.sin(t * 7) * 8], [14, 80]] }; }
@@ -767,15 +766,19 @@ const LBL = {
 /* hook: lari dari pasir lalu melompat ke ombak */
 const lariZ = (t, z0) => z0 + 3.5 * t;
 const posLari = (x, z0) => t => { const z = lariZ(t, z0); return V3(x, tanah(x, z), z); };
+let TALI = null;
+function hookKam(t) { const k = t / WAKTU.s2, zA = lariZ(Math.min(t, WAKTU.cebur + .55), -3.3), cz = zA + 2.55 + .22 * t;
+  return { p: V3(-.55 + .5 * k, LAUT_Y + .78 + .1 * k, cz), l: V3(.05, LAUT_Y + .86 + .24 * k, cz - 4), f: 58, zA }; }
 const HOOK = [[A, .1, -3.3, WAKTU.cebur], [Bk, -.95, -4.9, WAKTU.cebur + .28], [Cc, 1.0, -5.5, WAKTU.cebur + .45]];
-const SHOTS = [
-  { a: 0, b: WAKTU.s2, fn(t, k) {
-    const zA = lariZ(Math.min(t, WAKTU.cebur + .55), -3.3) , cz = zA + 2.55 + .22 * t;
-    kamera(V3(-.55 + .5 * k, LAUT_Y + .78 + .1 * k, cz), V3(.05, LAUT_Y + .86 + .24 * k, cz - 4), 58); aturBayangan(V3(0, -.5, zA - 5), 17);
+function lariHook(t) {
     HOOK.forEach(([tk, x, z0, tl], i) => { const j = clamp((t - tl) / .55), p = posLari(x, z0)(Math.min(t, tl + .55)), up = t > tl && j < 1; 
       tk.st = { p: p.toArray(), hadap: [.42, .3, -.35][i], lari: t < tl ? 1 : 0, fase: t * 2.6 + i * .3, lompat: up ? Math.sin(j * PI) : 0, naik: up ? Math.sin(j * PI) * .55 : 0, jongkok: j >= 1 ? .45 * (1 - seg(t, tl + .55, tl + 1)) : 0, eks: i === 0 && t < tl ? 'senang' : 'tawa',
         tangan: t < tl ? [[-19, 74 + Math.sin(t * 2.6 * TAU + i) * 9], [19, 74 - Math.sin(t * 2.6 * TAU + i) * 9]] : [[-24, 108], [24, 108]] };
-      langkah(t, posLari(x, z0), 2.6, 0, tl, i * 40); ciprat(t, posLari(x, z0)(tl + .55).add(V3(0, 0, -.35)).setY(LAUT_Y + .05), tl + .55, 100, 1.2, 7 + i); });
+      langkah(t, posLari(x, z0), 2.6, -3.0769, tl, i * 40); ciprat(t, posLari(x, z0)(tl + .55).add(V3(0, 0, -.35)).setY(LAUT_Y + .05), tl + .55, 100, 1.2, 7 + i); });
+}
+const SHOTS = [
+  { a: 0, b: WAKTU.s2, fn(t, k) {
+    const h = hookKam(t); kamera(h.p, h.l, h.f); aturBayangan(V3(0, -.5, h.zA - 5), 17); lariHook(t);
   } },
   { a: WAKTU.s2, b: WAKTU.s3, fn(t, k) {
     const u = lembut(k); kamera(lv(V3(-.7, .05, -2.9), V3(.9, 1.35, -4.2), u), lv(V3(0, .12, 3), V3(.1, .1, 4), u), 56); aturBayangan(V3(0, -.5, 3), 16);
@@ -787,27 +790,109 @@ const SHOTS = [
     for (let n = 0; n < 8; n++) { const tf = WAKTU.s2 - .4 + n * TAU / 7; const uu = t - tf; if (uu < 0 || uu > .8) continue; const r = rng(300 + n); for (let i = 0; i < 34; i++) { const v = 1.2 + r() * 1.6, vy = 1.6 + r() * 1.8, y = .55 + vy * uu - 4.9 * uu * uu; if (y > 0) KEPUL.tambah(V3(pa[0] + .3 + v * uu, LAUT_Y + y, pa[2] + (r() - .4) * .8 * uu), .05 + r() * .08, r() < .6 ? '#FFFFFF' : '#BFF0EC', .95); } }
     ciprat(t, V3(pc[0], LAUT_Y, pc[2] + .4), WAKTU.s2 + .55, 50, .8, 41); ciprat(t, V3(pc[0], LAUT_Y, pc[2] + .4), WAKTU.s2 + 1.7, 50, .8, 43);
   } },
-  { a: WAKTU.s3, b: 999, fn(t, k) {
-    const pn = V3(...di(4.6, -6.6)), u = E.io(seg(t, WAKTU.s3 + .7, WAKTU.dur + .4)), c0 = V3(8.1, .62, -7.7).addScaledVector(V3(-.3, .04, .2), Math.min(1, t - WAKTU.s3));
+  { a: WAKTU.s3, b: WAKTU.s4, fn(t, k) {
+    const pn = V3(...di(4.6, -6.6)), u = E.io(seg(t, WAKTU.s3 + .55, WAKTU.s4 + .3)), c0 = V3(8.1, .62, -7.7).addScaledVector(V3(-.3, .04, .2), Math.min(1, t - WAKTU.s3));
     const q = V3(-14, -1, 26); kamera(bez(c0, V3(13, 3.2, -9), V3(23, 11.5, -9.5), u), bez(V3(3.0, .62, -4.7), V3(-6, -.5, 2), V3(-16, -2, 3), u), lerp(58, 54, u)); aturBayangan(lv(pn, V3(0, 0, -4), u), lerp(14, 38, u));
     NEL.st = { p: pn.toArray(), lihat: q, eks: 'senang', lirikY: .3, tangan: [[-15, 88], tunjuk(pn, q, 1, 'dewasa')] };
     const lo = Math.max(0, Math.sin(t * 5.2)), pb = V3(...di(3.1, -4.6)); Bk.st = { p: pb.toArray(), lihat: q, lompat: lo, naik: lo * .26, eks: 'tawa', tangan: [[-14, 112], [15, 112]] };
     const pa = V3(...di(1.6, -2.4 )); A.st = { p: pa.toArray(), lihat: q, eks: 'kagum', tangan: [[-12, 70], tunjuk(pa, q, 1)] };
+  } },
+  /* S4a ombak bergulung: dua anak melompati ombak */
+  { a: WAKTU.s4, b: WAKTU.s4b, fn(t, k) {
+    kamera(lv(V3(2.2, -.15, -1.1), V3(1.2, .15, -1.6), k), V3(-.2, -.1, 5), 58); aturBayangan(V3(0, -.5, 3), 16);
+    LAUT.material.uniforms.uB.value.set(.62, lerp(9.5, 3.4, k));
+    const lo = E.io(seg(k, .35, .6)) * (1 - E.io(seg(k, .68, 1)));
+    [[A, -.3, 2.5, 0], [Bk, .95, 2.2, .08], [Cc, .3, 4.0, -.05]].forEach(([tk, x, z, g], i) => { const j = clamp(lo + g * lo); tk.st = { p: di(x, z), hadap: [.2, -.2, 0][i], lompat: j, naik: j * .5, eks: k < .35 ? 'kagum' : 'tawa', tangan: [[-24, 108 + Math.sin(t * 8 + i) * 4], [24, 108]] }; });
+    ciprat(t, V3(0, LAUT_Y + .2, 3.2), WAKTU.s4 + 1.0, 90, 1.1, 61);
+  } },
+  /* S4b nelayan menarik perahu ke pasir */
+  { a: WAKTU.s4b, b: WAKTU.s5, fn(t, k) {
+    const u = lembut(k), m = PERAHU[0].m, tarik = Math.max(0, Math.sin(t * 4.2)); m.position.x = 7.6 + (k - .5) * .5 + tarik * .04;
+    const pn = V3(...di(11.5 + (k - .5) * .5, -7.3)); kamera(lv(V3(13.7, .5, -9.8), V3(13.0, 1.15, -10.6), u), lv(V3(9.4, .3, -5.4), V3(9.9, .15, -5.3), u), 58); aturBayangan(V3(9, 0, -6), 14);
+    const haluan = V3(m.position.x + 2.5, m.position.y + 1.2, m.position.z - 1.37);
+    NEL.st = { p: pn.toArray(), pegang: haluan, mundur: .2 + tarik * .1, kakiLebar: 5, eks: tarik > .5 ? 'tegang' : 'senang' };
+    DORONG.st = { p: di(6.2 + (k - .5) * .5, -6.6), lihat: V3(12, 0, -8), condong: .12, eks: 'fokus', tangan: [[20, 92], [26, 86]] };
+    Cc.st = { p: di(9.7, -3.4), hadap: .2, eks: 'tawa', lompat: tarik * .7, naik: tarik * .2, tangan: [[-24, 108], [24, 108]] };
+    TALI = { tk: NEL, ke: haluan };
+  } },
+  /* S5a lari menyusuri air: kamera ikut dari sisi laut */
+  { a: WAKTU.s5, b: WAKTU.s5b, fn(t, k) {
+    const X = u => -6 + 3.4 * (u - WAKTU.s5); kamera(V3(X(t) + .9, -.2, 4.1), V3(X(t) + .3, -.05, 0), 56); aturBayangan(V3(X(t), 0, -4), 16);
+    [[Bk, .1, .5], [Cc, -.75, -.3], [A, 1.0, .7]].forEach(([tk, dx, z], i) => { const f = u => V3(X(u) + dx, tanah(0, z), z), p = f(t); tk.st = { p: p.toArray(), hadap: .8, lari: 1, fase: t * 2.7 + i * .3, eks: 'tawa', tangan: i === 1 ? [[-24, 108], [24, 108]] : null }; langkah(t, f, 2.7, WAKTU.s5 - .8, WAKTU.s5b, 200 + i * 40); });
+  } },
+  /* S5b duduk di tepi pondok */
+  { a: WAKTU.s5b, b: WAKTU.s5c, fn(t, k) {
+    kamera(lv(V3(5.3, .95, -9.0), V3(4.1, 1.15, -8.9), lembut(k)), V3(3.1, 1.12, -13), 52); aturBayangan(V3(3, 0, -11), 12);
+    const ay = Math.sin(t * 4) * .5;
+    KAKEK.st = { p: [2.5, .06, -12.5], hadap: .25, eks: 'senang', tangan: [[-12, 78], [22, 100 + Math.sin(t * 5) * 6]] };
+    A.st = { p: [3.35, .3, -12.55], hadap: -.2, eks: 'tawa', jalan: .35, fase: t * .8, tangan: [[-12, 52], [20, 62 + ay * 8]] };
+    IBU.st = { p: [4.15, .06, -12.62], hadap: -.3, eks: 'senang', tangan: [[-18, 88 + ay * 6], [10, 74]] };
+  } },
+  /* S5c jalan santai di tepi air ke arah kamera */
+  { a: WAKTU.s5c, b: WAKTU.s6, fn(t, k) {
+    const x = -2 + .85 * (t - WAKTU.s5c); kamera(V3(x + 3.5 - .25 * k, .15 + .5 * k, -3.9), V3(x - 1, .15, -2.0), 54); aturBayangan(V3(x - 3, 0, -3), 16);
+    const kan = V3(x + 9, 0, -3);
+    KAKEK.st = { p: di(x, -3.0), lihat: kan, jalan: 1, fase: t * 1.25, eks: 'senang' }; IBU.st = { p: di(x - .15, -1.95), lihat: kan, jalan: 1, fase: t * 1.25 + .3, eks: 'senang', tangan: [[-22, 92 + Math.sin(t * 4) * 6], null] };
+    Bk.st = { p: di(x - 1.7, -.9), lihat: kan, lari: 1, fase: t * 2.4, eks: 'tawa', tangan: [[-24, 108], [24, 108]] };
+  } },
+  /* S6a ombak besar datang, anak-anak lari ke darat */
+  { a: WAKTU.s6, b: WAKTU.s6b, fn(t, k) {
+    const u = t - WAKTU.s6, L = WAKTU.s6b - WAKTU.s6; LAUT.material.uniforms.uB.value.set(2.3 * E.io(seg(k, 0, .3)) * (1 - .55 * seg(k, .8, 1)), lerp(15, 2.6, k));
+    kamera(lv(V3(.5, -.1, -3.4), V3(.1, .15, -5.0), k), V3(0, .15, 5), 58); aturBayangan(V3(0, -.5, 1), 15);
+    [[A, -.7, 1.4, .75], [Bk, .75, 1.9, .9], [Cc, .05, 3.0, .82]].forEach(([tk, x, z0, m], i) => { const f = v => { const z = z0 - 2.7 * Math.max(0, v - WAKTU.s6 - m); return V3(x, tanah(x, z), z); }, l = u > m; tk.st = { p: f(t).toArray(), hadap: [.3, -.3, .2][i], lari: l ? 1 : 0, fase: t * 2.8 + i * .3, eks: u < .35 ? 'senang' : l ? 'tegang' : 'kaget', naik: l ? 0 : Math.sin(seg(u, .35, .6) * PI) * .12, tangan: l ? null : [[-24, 106], [24, 106]] }; if (l) langkah(t, f, 2.8, WAKTU.s6 + m, 99, 400 + i * 40); });
+    ciprat(t, V3(-1, LAUT_Y + .5, 3.6), WAKTU.s6 + L * .78, 90, 1.5, 71); ciprat(t, V3(1.2, LAUT_Y + .5, 3.8), WAKTU.s6 + L * .84, 90, 1.5, 72);
+  } },
+  /* S6b nelayan mengingatkan */
+  { a: WAKTU.s6b, b: WAKTU.s7, fn(t, k) {
+    kamera(lv(V3(.75, .75, -9.0), V3(.35, .8, -8.4), lembut(k)), V3(-.05, .5, -4), 54); aturBayangan(V3(0, 0, -4), 12); const g = Math.sin(t * 9);
+    NEL.st = { p: di(.62, -5.3), hadap: .15 + g * .08, eks: k < .75 ? 'fokus' : 'senang', tangan: [[-15, 86], [36 + g * 7, 128]] };
+    A.st = { p: di(-.36, -5.5), hadap: -.45, eks: 'kagum', condong: Math.sin(t * 7) * .04 }; Bk.st = { p: di(-1.0, -3.6), hadap: -.4, eks: 'netral', condong: Math.sin(t * 7 + 1) * .04 };
+  } },
+  /* S7 senja */
+  { a: WAKTU.s7, b: WAKTU.s8, fn(t, k) {
+    const u = lembut(k); kamera(lv(V3(-.9, .1, -5.6), V3(.35, 1.7, -7.4), u), lv(V3(.3, .45, 3), V3(.4, .55, 4), u), 55); aturBayangan(V3(0, -.5, 0), 14);
+    const lo = Math.max(0, Math.sin(t * 5.2));
+    A.st = { p: di(-.95, -1.2), hadap: .4, eks: 'kagum', tangan: [[-12, 60], [30, 92]] }; Bk.st = { p: di(1.35, -1.4), hadap: -.3, lompat: lo, naik: lo * .3, eks: 'tawa', tangan: [[-24, 108], [24, 108]] };
+    Cc.st = { p: di(-.2, .6), hadap: 0, lompat: 1 - lo, naik: (1 - lo) * .22, eks: 'tawa', tangan: [[-24, 108], [24, 108]] };
+  } },
+  /* S8 senja kembali terang, kamera turun, anak-anak lari dari pondok = sambungan persis ke detik 0 */
+  { a: WAKTU.s8, b: 999, fn(t) {
+    const h = hookKam(t), T0 = WAKTU.s8 - WAKTU.dur, w = E.io(seg(t, T0, -.25)); const p = bez(V3(-9, 9.5, 17), V3(-4, 3.2, 6), h.p, w), l = bez(V3(0, .5, -9), V3(0, -.2, -7), h.l, w);
+    kamera(p, l, lerp(52, h.f, w)); aturBayangan(lv(V3(0, 0, -7), V3(0, -.5, h.zA - 5), w), lerp(24, 17, w)); lariHook(t);
   } }
 ];
 
 /* == 9. SCENE ======================================================================== */
-function gambar(t) {
+/* siang (0) <-> senja (1): langit, kabut, cahaya, laut, rona tokoh */
+const SIANG = { a: PAL.langitAtas, t: PAL.langitTengah, u: PAL.ufuk, k: PAL.kabut, m: PAL.cahaya, h: '#D2E6FF', l0: PAL.lautDangkal, l1: PAL.lautTengah, l2: PAL.lautDalam, tk: '#FFFFFF', s: ARAH_SURYA.clone() };
+const SENJA = { a: '#5B62A8', t: '#F08A6A', u: '#FFC46B', k: '#F3A878', m: '#FFB070', h: '#C79BB8', l0: '#F0B08E', l1: '#A8707F', l2: '#5A5584', tk: '#F2BFA0', s: V3(.1, .13, 1).normalize() };
+const _ca = new THREE.Color(), campur = (n, u) => _ca.set(SIANG[n]).lerp(new THREE.Color(SENJA[n]), u);
+let UFUK_KINI = PAL.ufuk;
+function suasana(u, turun = 0) {
+  ARAH_SURYA.copy(SIANG.s).lerp(V3(SENJA.s.x, SENJA.s.y - turun, SENJA.s.z).normalize(), u).normalize();
+  LANGIT.material.uniforms.uSj.value = u; const L = LANGIT.material.uniforms, A2 = LAUT.material.uniforms; L.cA.value.copy(campur('a', u)); L.cT.value.copy(campur('t', u)); L.cU.value.copy(campur('u', u));
+  A2.c0.value.copy(campur('l0', u)); A2.c1.value.copy(campur('l1', u)); A2.c2.value.copy(campur('l2', u)); A2.cU.value.copy(campur('u', u)); A2.uSenja.value = u;
+  DUNIA.fog.color.copy(campur('k', u)).convertSRGBToLinear(); MATAHARI.color.copy(campur('m', u)).convertSRGBToLinear(); HEMI.color.copy(campur('h', u)).convertSRGBToLinear();
+  campur('tk', u); for (const tk of SEMUA_TOKOH) tk.mesh.material.color.copy(_ca).convertSRGBToLinear();
+}
+function gambar(tv) {
+  /* adegan terakhir memakai waktu mundur (tv - dur) supaya frame akhir = frame pertama */
+  const t = tv >= WAKTU.s8 ? tv - WAKTU.dur : tv;
+  suasana(tv >= WAKTU.s8 ? 1 - E.io(seg(tv, WAKTU.s8, WAKTU.s8 + 1.7)) : tv >= WAKTU.s7 ? 1 : 0, tv >= WAKTU.s7 && tv < WAKTU.s8 ? .085 * seg(tv, WAKTU.s7, WAKTU.s8) : 0);
+  LAUT.material.uniforms.uB.value.set(0, 0); TALI = null; PERAHU[0].m.position.x = 7.6;
   UT.value = t; UANG.value = 1.1; PITA.mulai(); KEPUL.mulai(); for (const tk of SEMUA_TOKOH) tk.st = null; MESH_AWAN.position.x = t * 1.2;
-  const s = SHOTS.find(s => t >= s.a && t < s.b); s.fn(t, clamp((t - s.a) / (Math.min(s.b, WAKTU.dur) - s.a))); kehidupan(t);
+  const s = SHOTS.find(s => tv >= s.a && tv < s.b) || SHOTS[SHOTS.length - 1]; s.fn(t, clamp((tv - s.a) / (s.b - s.a))); kehidupan(t);
   for (const tk of SEMUA_TOKOH) tk.gambarFrame(t);
-  if (s === SHOTS[2]) { const L = keLayar(V3(-75, LAUT_Y, 46)); LBL.hindia.atur(t, WAKTU.hindia - .1, 99, L.x, L.y); } else LBL.hindia.atur(t, 1e9, 1e9);
+  if (TALI) { const h = TALI.tk.tanganKe(TALI.ke); PITA.garis([h, h.clone().lerp(TALI.ke, .5).add(V3(0, -.05, 0)), TALI.ke], '#8A6A3E', 7, 1); }
+  if (s === SHOTS[2]) { const L = keLayar(V3(-75, LAUT_Y, 46)); LBL.hindia.atur(t, WAKTU.hindia - .1, WAKTU.s4 - .15, L.x, L.y); } else LBL.hindia.atur(t, 1e9, 1e9);
   debuCahaya(t, _fok, 40, 8); PITA.selesai(); KEPUL.selesai(); renderDunia();
 }
 const SCENE = {
   dur: WAKTU.dur, kata: KATA_PAKAI,
-  sub: { gaya: 'polos', font: "800 66px 'Baloo 2'", warna: '#FFFFFF', aksen: PAL.aksen, maks: 4, y: t => ({ x: W / 2, y: H * .79 }), kunci: ['Pantai', 'Mandiangin', 'Kinali', 'Pasaman', 'Barat', 'Samudra', 'Hindia'] },
-  audio: { vo: [], sfx: [], music: null },
+  sub: { gaya: 'polos', font: "800 66px 'Baloo 2'", warna: '#FFFFFF', aksen: PAL.aksen, maks: 4, y: t => ({ x: W / 2, y: H * .79 }), kunci: ['Mandiangin', 'Kinali', 'Pasaman', 'Barat', 'Samudra', 'Hindia', 'perahu', 'pondok', 'pantai', 'laut', 'lepas', 'sore', 'tenggelam', 'Simpan'] },
+  audio: { vo: window.KLIP.filter(k => k.ada).map(({ src, at, teks }) => ({ src, at, teks })), music: null,
+    sfx: [['cipratan', WAKTU.cebur + .5, .4], ['camar', WAKTU.s3 + .1, .25], ['ombak-besar', WAKTU.s6 + .3, .4]].filter(x => window.SFX[x[0]]).map(([n, at, vol]) => ({ src: `assets/audio/sfx-${n}.mp3`, at, vol })),
+    loops: window.SFX.ombak ? [{ src: 'assets/audio/sfx-ombak.mp3', a: 0, b: WAKTU.dur, vol: .22 }] : [] },
   muat() { return Promise.all(["800 66px 'Baloo 2'", "700 40px 'Baloo 2'"].map(f => document.fonts.load(f))); },
   frame(t) { gambar(t); }
 };

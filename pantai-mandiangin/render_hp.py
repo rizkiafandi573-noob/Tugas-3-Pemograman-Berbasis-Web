@@ -17,12 +17,18 @@ if len(sys.argv) > 4:
     finally: hal.tutup()
 else:
     import mf, json
+    SUNYI = p / '.video-sunyi.mp4'
     mf.rakit(p); t0 = time.time()
-    ps = [subprocess.Popen([sys.executable, __file__, S, out, crf, str(i)]) for i in range(N)]
+    # 'audio' sebagai crf = hanya pasang ulang suara ke gambar yang sudah dirender
+    ps = [] if crf == 'audio' else [subprocess.Popen([sys.executable, __file__, S, out, crf, str(i)]) for i in range(N)]
     if any([q.wait() for q in ps]): sys.exit('render gagal')
-    plan, dur = json.loads((p / '.plan.json').read_text())
+    if crf == 'audio':
+        hal = mf.Halaman(p / 'index.html', ''); plan, dur = hal.info.get('a'), float(hal.info['d']); hal.tutup()
+    else: plan, dur = json.loads((p / '.plan.json').read_text())
     (p / '.daftar.txt').write_text(''.join(f"file '.bag{i}.mp4'\n" for i in range(N)))
     mix = p / '.mix.m4a'; ada = mf.campur_audio(p, plan, dur, mix, 'ffmpeg')
-    subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-f', 'concat', '-safe', '0', '-i', str(p / '.daftar.txt')] + (['-i', str(mix)] if ada else []) + ['-c:v', 'copy'] + (['-c:a', 'aac', '-b:a', '96k'] if ada else []) + ['-movflags', '+faststart', out], check=True)
+    if crf != 'audio':
+        subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-f', 'concat', '-safe', '0', '-i', str(p / '.daftar.txt'), '-c', 'copy', str(SUNYI)], check=True)
+    subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', str(SUNYI)] + (['-i', str(mix), '-c:a', 'aac', '-b:a', '96k'] if ada else []) + ['-c:v', 'copy', '-t', str(dur), '-movflags', '+faststart', out], check=True)
     for f in [*p.glob('.bag*.mp4'), mix, p / '.daftar.txt', p / '.plan.json']: f.unlink(missing_ok=True)
     print('selesai', out, f'{time.time() - t0:.0f} dtk')

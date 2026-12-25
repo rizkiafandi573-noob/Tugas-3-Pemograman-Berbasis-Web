@@ -8,3 +8,4 @@
 - Suara: ElevenLabs, Afri (6jwMWfN6lKRW2Q3BIOsz)
 - Render: hemat untuk HP (720×1280, crf lebih tinggi)
 - Catatan: pantai adalah ilustrasi, bukan tiruan persis lokasi asli
+- Penutup: loop mulus, frame terakhir = frame pertama

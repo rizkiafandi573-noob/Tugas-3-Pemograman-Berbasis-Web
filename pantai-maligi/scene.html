@@ -28,8 +28,8 @@ const _cc = {};
 const C = h => (_cc[h] || (_cc[h] = new THREE.Color(h).convertSRGBToLinear())).clone();
 const PAL = {
   langitAtas: '#3F97DC', langitTengah: '#9AD3EE', ufuk: '#FFEFCF', kabut: '#EAEBDD', cahaya: '#FFEAC0',
-  pasir: '#EBD3A0', pasirBasah: '#B99565', lautDangkal: '#8FE0D2', lautTengah: '#2FA9B5', lautDalam: '#1F74A6',
-  rumput: '#8CC455', pematang: '#86AD50', jalanTanah: '#C9AA7A', tanahKering: '#C4A874', tunggul: '#B39A63',
+  pasir: '#EADCBB', pasirBasah: '#BBA27C', lautDangkal: '#A3DDE0', lautTengah: '#46A3CB', lautDalam: '#2A70AE',
+  rumput: '#96BA62', pematang: '#86AD50', jalanTanah: '#C9AA7A', tanahKering: '#C4A874', tunggul: '#B39A63',
   lumpur: '#6E6A3C', padiMuda: '#79BF4E', padiTua: '#D2B54A', air: '#86BFCB',
   kayu: '#8A5A3A', kayuTua: '#5C3B26', bambu: '#C9AA66', genteng: '#BC5A3C', ijuk: '#584636', semen: '#BDB5A6',
   dinding: ['#F3E6C9', '#D9EAD0', '#F5DBA8', '#EAD3C2', '#D3E3EA', '#F2E1B7'], jendela: ['#5F8F6A', '#4F7E9A', '#A0573E', '#7A6A3E'],
@@ -574,7 +574,7 @@ const acak = rng(77);
 /* tepi rumput tak rata + semak pantai */
 const JALAN_X = -20;
 for (let k = 0; k < 15000; k++) { const x = (acak() - .5) * 170, r = -8.7 - Math.pow(acak(), 1.5) * 26 + Math.sin(x * .5) * .8 + Math.sin(x * .17) * 1.0, z = r + garisP(x); if (Math.abs(x - JALAN_X) < 1.7 && z < -9) continue;
-  rumpunTambah(x, tanah(x, z) - .02, z, .2 + acak() * .34, .6, C('#7FBF45').lerp(C('#C6D66A'), acak() * .6), acak() * TAU); }
+  rumpunTambah(x, tanah(x, z) - .02, z, .2 + acak() * .34, .6, C('#86B050').lerp(C('#CDCF7C'), acak() * .6), acak() * TAU); }
 /* --- rumah kampung --- */
 function rumah(B, x, z, yaw, seed) {
   const r = rng(seed), w = 6 + r() * 2.2, d = 5 + r() * 1.4, hd = 2.5 + r() * .3, dind = PAL.dinding[Math.floor(r() * PAL.dinding.length)], jd = PAL.jendela[Math.floor(r() * PAL.jendela.length)];
@@ -637,8 +637,11 @@ function pondok(x, z, yaw, w, warnaKain) { const y = tanah(x, z), m = mat([x, y,
 function payung(x, z, a, b) { const y = tanah(x, z); tabung(STATIS, [x, y - .1, z], [x + .12, y + 2.2, z], .035, '#F4EEE2', 0);
   for (let i = 0; i < 12; i++) { const p = i / 12 * TAU, q = (i + 1) / 12 * TAU, T = [x + .12, y + 2.45, z], R = 1.45, f = s => [x + .12 + Math.cos(s) * R, y + 1.85, z + Math.sin(s) * R]; DAUN.tri(T, f(q), f(p), i % 2 ? a : b, 0, [0, .15, .15]); } }
 /* cemara pantai: tajuk kerucut berlapis */
-function cemara(x, z, h, s) { const r = rng(s), y = tanah(x, z); tabung(STATIS, [x, y, z], [x, y + h, z], .2, PAL.kayuTua, 1, .05);
-  for (let i = 0; i < 7; i++) { const k = i / 7; kerucut(DAUN, [x + (r() - .5) * .3, y + h * (.24 + k * .66), z + (r() - .5) * .3], (1 - k * .8) * h * .2, h * .24, C('#5C9150').lerp(C('#3F7448'), r()), 7, (a, b) => clamp((b - y) / h) * .35); } }
+function cemara(x, z, h, s) { const r = rng(s), y = tanah(x, z), cx = (r() - .5) * .9, cz = r() * .7; tabung(STATIS, [x, y - .1, z], [x + cx, y + h, z + cz], .15, '#6B5545', 1, .03);
+  for (let i = 0; i < 26; i++) { const k = .24 + .76 * i / 26, a = i * 2.4 + r(), L = (1.1 - k) * h * .3 * (.7 + r() * .5), A = [x + cx * k, y + h * k - .1, z + cz * k], ca = Math.cos(a), sa = Math.sin(a), ujung = [A[0] + ca * L, A[1] + L * .42, A[2] + sa * L];
+    tabung(STATIS, A, ujung, .028, '#6B5545', 1); const w = C('#7C9E66').lerp(C('#4F7B55'), r()), pj = h * .105 * (1.35 - k * .6);
+    for (let n = 0; n < 16; n++) { const u = .25 + .8 * n / 16, b = r() * TAU, p = [A[0] + ca * L * u, A[1] + L * .42 * u, A[2] + sa * L * u], q = [p[0] + Math.cos(b) * pj * .5 + ca * pj * .3, p[1] - pj * (.55 + r() * .5), p[2] + Math.sin(b) * pj * .5 + sa * pj * .3], lb = .05 + h * .004, gy = clamp(k) * .45;
+      DAUN.tri([p[0] - Math.sin(b) * lb, p[1], p[2] + Math.cos(b) * lb], [p[0] + Math.sin(b) * lb, p[1] + .05, p[2] - Math.cos(b) * lb], q, w, 7, [gy * .6, gy * .6, gy]); } } }
 /* perahu nelayan: lambung melengkung, dua warna */
 function perahu(B, W1, W2, W3) { const n = 14, L = 2.9, wd = u => .72 * Math.pow(Math.max(0, 1 - u * u), .55), tep = u => .72 + .62 * Math.pow(Math.abs(u), 2.6), dsr = u => .55 * Math.pow(Math.abs(u), 4);
   const q = (a, b, c, d, w) => { B.tri(a, b, c, w, 1); B.tri(a, c, d, w, 1); };
@@ -653,7 +656,7 @@ const PERAHU = [ /* x, z, yaw, terapung, warna */
   [-6, 25, .3, 1, '#F2A33A', '#F7F0E1', '#2F7FA8'], [7.5, 33, -.4, 1, '#E0563E', '#F7F0E1', '#3F9E7A'], [-24, 44, .9, 1, '#2F7FA8', '#F7F0E1', '#FFD34D'], [27, 52, .1, 1, '#3F9E7A', '#F7F0E1', '#E0563E'], [-66, 11, 0, 1, '#3F7FB0', '#F7F0E1', '#FFD34D']
 ].map((d, i) => { const B = new Bangun(); perahu(B, d[4], d[5], d[6]);
   bx(B, [-.62, 2.28, 0], [.55, .34, .02], i % 2 ? '#E0563E' : '#FFD34D', 8, [0, 0, 0], x => clamp((x + .9) * 1.6)); const m = B.mesh(B_DAUN); m.rotation.y = d[2]; m.position.set(d[0], d[3] ? LAUT_Y - .22 : tanah(d[0], d[1]) - .06, d[1]); return { m, d, i }; });
-[[-4.2, -13.2, .1, '#F26B4C'], [3.2, -13.8, -.12, '#FFD34D'], [30, -12.4, -.3, '#3F9E7A']].forEach(([x, z, y, w]) => pondok(x, z + garisP(x), y, 1, w));
+[[3.2, -13.8, -.12, '#FFD34D']].forEach(([x, z, y, w]) => pondok(x, z + garisP(x), y, 1, w));
 /* warung kecil */
 rumah(STATIS, 8, -26, -.1, 33); rumah(STATIS, 46, -22, -.3, 61);
 for (let i = 0; i < 44; i++) { const x = -92 + i * 4.2 + (hash(i * 3) - .5) * 3, r = -16 - hash(i * 7) * 7; if (Math.abs(x - JALAN_X) > 3) kelapa(x, r + garisP(x), 7.5 + hash(i * 5) * 4.5, 200 + i, PI / 2 + (hash(i * 11) - .5) * 1.6); }
@@ -663,6 +666,8 @@ for (let i = 0; i < 9; i++) pisang(-40 + i * 9.5 + hash(i) * 3, -20.5 - hash(i *
 /* kayu hanyut, batok kelapa, kerang */
 tabung(STATIS, [-2.6, -.18, -8.2], [-.6, -.1, -8.9], .11, '#A08C70', 1, .06); tabung(STATIS, [-1.6, -.1, -8.5], [-1.2, .3, -8.7], .04, '#A08C70', 1);
 for (let i = 0; i < 90; i++) { const x = (hash(i * 3) - .5) * 60, z = -1.6 - hash(i * 5) * 9; bola(STATIS, [x, tanah(x, z) + .02, z], [.05 + hash(i) * .05, .035, .05], ['#FFF6E8', '#F2B8A0', '#C98E5E', '#7A5235'][i % 4], 0); }
+/* barisan cemara laut di bibir pantai */
+for (let i = 0; i < 40; i++) { const x = -48 + i * 3.6 + hash(i * 9) * 1.6; if (Math.abs(x - JALAN_X) < 2.6 || Math.abs(x - 3.2) < 2.6 || (x > 5 && x < 17)) continue; const dalam = x > 9 && x < 34 ? -14.6 : Math.abs(x) < 9 ? -12.6 : -10.2; const z = dalam - hash(i * 5) * 1.3 + garisP(x); cemara(x, z, 6.5 + hash(i * 3) * 3, 1200 + i); }
 /* hutan bakau: dua tepi alur air, akar tunjang melengkung */
 const ALUR = x => garisP(x) + 6.2;
 function bakau(x, z, s, sd) { const q = rng(sd), y = LAUT_Y; tabung(STATIS, [x, y + 1.15 * s, z], [x + (q() - .5) * .5, y + 3.4 * s, z], .13 * s, '#6E5340', 1, .09 * s);
@@ -751,7 +756,7 @@ function kehidupan(t) {
   { const lo = Math.max(0, Math.sin(t * 5.1)); if (!LATAR[6].st) LATAR[6].st = { p: di(-9, 3), hadap: .3, lompat: lo, naik: lo * .25, eks: 'tawa', tangan: [[-15, 112], [15, 110]] }; }
   if (!LATAR[7].st) LATAR[7].st = { p: di(-10.6, 3.4), hadap: .5, eks: 'tawa', tangan: [[14, 70 + Math.sin(t * 8) * 22], [16, 60 + Math.sin(t * 8) * 22]] };
   if (!IBU.st) IBU.st = { p: di(3.1, -11.5), hadap: -.2, eks: 'senang', tangan: [[-22, 150 + Math.sin(t * 6) * 8], [16, 70]] };
-  if (!KAKEK.st) KAKEK.st = { p: [-4.2, .06, -12.02], hadap: .2, eks: 'senang', tangan: [[-10, 50], [14, 62 + Math.sin(t * 3) * 6]] };
+  if (!KAKEK.st) KAKEK.st = { p: di(-4.4, -8.6), hadap: .2, eks: 'senang', tangan: [[-10, 50], [14, 62 + Math.sin(t * 3) * 6]] };
   if (!NEL2.st) NEL2.st = { p: di(41.6, -8.4), hadap: .3, eks: 'netral', tangan: [[-12, 120 + Math.sin(t * 3) * 8], [16, 128 + Math.cos(t * 3) * 8]] };
   for (const { m, d, i } of PERAHU) if (d[3]) { m.position.y = LAUT_Y - .22 + Math.sin(t * 1.5 + i) * .1; m.rotation.set(Math.sin(t * 1.2 + i * 2) * .06, d[2] + Math.sin(t * .3 + i) * .06, Math.sin(t * 1.5 + i) * .05); }
   if (!NEL3.st) { const m = PERAHU[3].m; NEL3.st = { p: [m.position.x + .8, m.position.y + .3, m.position.z - .3], hadap: -.3, eks: 'senang', tangan: [[-18, 185 + Math.sin(t * 7) * 8], [14, 80]] }; }
@@ -784,6 +789,19 @@ const TUKIK = Array.from({ length: 15 }, (_, i) => { const g = new THREE.Group()
   g.userData = { sirip }; DUNIA.add(g); return g; });
 function tukik(i, p, yaw, fase, sk = 1.15) { const g = TUKIK[i]; g.visible = true; g.position.copy(p); g.scale.setScalar(sk); g.rotation.set(.05, yaw + Math.sin(fase * TAU) * .13, Math.sin(fase * TAU) * .09);
   g.userData.sirip.forEach(([pv, a, z], k) => { const q = Math.sin(fase * TAU + (k === 1 || k === 2 ? PI : 0)); pv.rotation.set(0, a * (.25 + q * .65) * (z > 0 ? 1 : -.8), a * q * .25); }); }
+/* pedati ditarik kerbau: badan, kaki, roda = mesh terpisah dalam satu grup */
+const PEDATI = (() => { const g = new THREE.Group(); DUNIA.add(g); const K = '#5E5A5C', K2 = '#77716F', B = new Bangun(), bag = (f, p) => { const b = new Bangun(); f(b); const m = b.mesh(B_TOON); g.add(m); m.position.set(...p); return m; };
+  bola(B, [0, 1.0, 0], [.92, .46, .42], K); bola(B, [.55, 1.12, 0], [.42, .42, .36], K); bola(B, [-.65, 1.05, 0], [.36, .4, .37], K); tabung(B, [.8, 1.15, 0], [1.22, 1.2, 0], .24, K, 0, .19);
+  bola(B, [1.36, 1.16, 0], [.27, .2, .17], K); bola(B, [1.6, 1.06, 0], [.13, .12, .13], K2); for (const a of [-1, 1]) { bola(B, [1.72, 1.09, a * .05], [.02, .025, .02], '#1E1612'); bola(B, [1.44, 1.24, a * .15], [.045, .055, .03], '#FFFFFF'); bola(B, [1.47, 1.24, a * .172], [.025, .035, .02], '#16110E'); bola(B, [1.24, 1.22, a * .27], [.07, .05, .14], K2);
+    let pr = [1.28, 1.32, a * .1]; for (let k = 1; k <= 6; k++) { const u = k / 6, p = [1.28 - .32 * u * u, 1.32 + .3 * Math.sin(u * PI * .75), a * (.1 + .48 * Math.sin(u * PI * .62))]; tabung(B, pr, p, .062 - .008 * k, '#3A3534', 0, .056 - .008 * k); pr = p; } }
+  tabung(B, [-1.0, 1.2, 0], [-1.14, .65, 0], .03, K); bola(B, [-1.15, .6, 0], [.05, .1, .05], '#2B2725');
+  for (const a of [-.52, .52]) tabung(B, [.75, 1.22, a], [-3.4, .84, a], .045, PAL.bambu); tabung(B, [.74, 1.5, -.55], [.74, 1.5, .55], .05, PAL.kayu); for (const a of [-.52, .52]) tabung(B, [.75, 1.2, a], [.74, 1.5, a], .035, PAL.kayu);
+  bx(B, [-2.5, .88, 0], [1.9, .08, 1.15], PAL.kayu, 0); for (const a of [-.57, .57]) { bx(B, [-2.5, 1.2, a], [1.9, .06, .05], '#D9483B'); for (let k = 0; k < 5; k++) tabung(B, [-3.38 + k * .44, .9, a], [-3.38 + k * .44, 1.2, a], .022, PAL.bambu); }
+  g.add(B.mesh(B_TOON));
+  const kaki = [[.58, .2], [.5, -.2], [-.6, .2], [-.68, -.2]].map(([x, z], i) => [bag(b => { tabung(b, [0, 0, 0], [0, -.72, 0], .1, K, 0, .07); bx(b, [.01, -.75, 0], [.15, .1, .14], '#2B2725'); }, [x, .8, z]), i]);
+  const roda = [-.68, .68].map(z => bag(b => { b.geo(new THREE.TorusGeometry(.6, .05, 6, 22).toNonIndexed(), mat([0, 0, 0]), PAL.kayuTua); for (let k = 0; k < 6; k++) tabung(b, [0, 0, 0], [Math.cos(k / 6 * TAU) * .58, Math.sin(k / 6 * TAU) * .58, 0], .03, PAL.kayu); bola(b, [0, 0, 0], [.11, .11, .09], '#D9483B'); }, [-2.5, .64, z]));
+  g.traverse(o => { o.frustumCulled = false; }); return { g, kaki, roda }; })();
+function pedati(x, z, yaw = 0) { PEDATI.g.visible = true; PEDATI.g.position.set(x, tanah(x, z), z); PEDATI.g.rotation.y = yaw; const f = x / .95; PEDATI.kaki.forEach(([m, i]) => { m.rotation.z = Math.sin((f + [0, .5, .25, .75][i]) * TAU) * .42; }); PEDATI.roda.forEach(m => { m.rotation.z = -x / .64; }); PEDATI.g.position.y += Math.abs(Math.sin(f * TAU)) * .02; }
 /* burung terbang (kawanan kecil) */
 const BURUNG = (() => { const B = []; const mt = new THREE.MeshBasicMaterial({ color: '#FDFDFB', side: THREE.DoubleSide }); for (let i = 0; i < 7; i++) { const g = new THREE.Group(); for (const sd of [-1, 1]) { const w = new THREE.Mesh(new THREE.PlaneGeometry(.55, .14), mt); w.position.x = sd * .27; g.add(w); g.userData['s' + sd] = w; } g.traverse(o => o.layers.set(2)); DUNIA.add(g); B.push(g); } return B; })();
 /* partikel cahaya melayang di sekitar titik fokus shot */
@@ -835,10 +853,12 @@ const SHOTS = [
     const x = 17 + 3 * k; kamera(V3(x, .55, -11.2), V3(x - 9, 3.7 + .5 * k, -19), 66); aturBayangan(V3(x - 5, 0, -16), 18);
     Cc.st = { p: di(x - 2.2, -13.0), hadap: -.7, lari: 1, fase: t * 2.6, eks: 'tawa', tangan: [[-24, 108], [24, 108]] };
   } },
-  /* S3c padang rumput: berlari ke arah kamera */
+  /* S3c padang rumput: naik pedati kerbau ke arah kamera */
   { a: WAKTU.s3c, b: WAKTU.s4, fn(t, k) {
-    const v = t - WAKTU.s3c, x = 14 + 2.4 * v; kamera(V3(x + 3.1, .75 + .25 * k, -9.7), V3(x, .55, -11.8), 56); aturBayangan(V3(x - 1, 0, -12), 14); const ke = V3(x + 8, 0, -10.5);
-    [[Bk, 0, -11.2], [A, -.5, -12.3], [Cc, -1.5, -11.0]].forEach(([tk, dx, z], i) => { tk.st = { p: di(x + dx, z), lihat: ke, lari: 1, fase: t * 2.6 + i * .3, eks: 'tawa', tangan: i === 1 ? null : [[-26, 92 + Math.sin(t * 5) * 5], [26, 92 - Math.sin(t * 5) * 5]] }; });
+    const v = t - WAKTU.s3c, x = 18 + 1.1 * v, z = -11.8; pedati(x, z); kamera(V3(x + 4.7 - .3 * k, 1.35 + .15 * k, z + 2.7), V3(x - .7, 1.12, z), 58); aturBayangan(V3(x - 1, 0, z), 10); const ke = V3(x + 9, 0, z + 3);
+    NEL.st = { p: [x - 1.95, .55, z - .05], hadap: .4, eks: 'senang', tangan: [[-16, 88], [24, 92 + Math.sin(t * 5) * 4]] };
+    Bk.st = { p: [x - 2.55, .94, z + .28], hadap: .3, eks: 'tawa', tangan: [[-24, 106 + Math.sin(t * 7) * 5], [24, 108]] };
+    A.st = { p: di(x + .2, z + 1.45), lihat: ke, lari: .7, fase: t * 2, eks: 'tawa' };
   } },
   /* S4a perahu menyusuri hutan bakau */
   { a: WAKTU.s4, b: WAKTU.s4b, fn(t, k) {
@@ -891,7 +911,7 @@ function suasana(u, turun = 0) {
 function gambar(tv) {
   /* adegan terakhir memakai waktu mundur (tv - dur) supaya frame akhir = frame pertama */
   const t = tv >= WAKTU.s7 ? tv - WAKTU.dur : tv;
-  suasana(0); LAUT.material.uniforms.uB.value.set(0, 0); LAUT.material.uniforms.uDiam.value = 1; for (const g of TUKIK) g.visible = false; PERAHU[7].m.position.set(-66, 0, ALUR(-66));
+  suasana(tv >= WAKTU.s7 ? 1 - E.io(seg(tv, WAKTU.s7 + .15, WAKTU.s7 + 1.8)) : 0); LAUT.material.uniforms.uB.value.set(0, 0); LAUT.material.uniforms.uDiam.value = .6; for (const g of TUKIK) g.visible = false; PEDATI.g.visible = false; PERAHU[7].m.position.set(-66, 0, ALUR(-66));
   UT.value = t; UANG.value = 1.1; PITA.mulai(); KEPUL.mulai(); for (const tk of SEMUA_TOKOH) tk.st = null; MESH_AWAN.position.x = t * 1.2;
   const s = SHOTS.find(s => tv >= s.a && tv < s.b) || SHOTS[SHOTS.length - 1]; s.fn(t, clamp((tv - s.a) / (s.b - s.a))); kehidupan(t);
   for (const tk of SEMUA_TOKOH) tk.gambarFrame(t);

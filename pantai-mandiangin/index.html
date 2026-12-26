@@ -1046,7 +1046,7 @@ const SCENE = {
   sub: { gaya: 'polos', font: "800 66px 'Baloo 2'", warna: '#FFFFFF', aksen: PAL.aksen, maks: 4, y: t => ({ x: W / 2, y: H * .79 }), kunci: ['Mandiangin', 'Kinali', 'Pasaman', 'Barat', 'Samudra', 'Hindia', 'perahu', 'pondok', 'pantai', 'laut', 'lepas', 'sore', 'tenggelam', 'Simpan'] },
   audio: { vo: window.KLIP.filter(k => k.ada).map(({ src, at, teks }) => ({ src, at, teks })), music: null,
     sfx: [['cipratan', WAKTU.cebur + .5, .4], ['camar', WAKTU.s3 + .1, .25], ['ombak-besar', WAKTU.s6 + .3, .4]].filter(x => window.SFX[x[0]]).map(([n, at, vol]) => ({ src: `assets/audio/sfx-${n}.mp3`, at, vol })),
-    loops: window.SFX.ombak ? [{ src: 'assets/audio/sfx-ombak.mp3', a: 0, b: WAKTU.dur, vol: .22 }] : [] },
+    loops: window.SFX.ombak ? [{ src: 'assets/audio/sfx-ombak.mp3', a: -1, b: WAKTU.dur + 1, vol: 1.1 }] : [] },
   muat() { return Promise.all(["800 66px 'Baloo 2'", "700 40px 'Baloo 2'"].map(f => document.fonts.load(f))); },
   frame(t) { gambar(t); }
 };

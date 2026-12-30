@@ -1,0 +1,94 @@
+<!--@TITLE Pasaman Barat dalam Peta 3D-->
+<!--@RASIO 9:16-->
+<!--@HEAD-->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans:ital,wdth,wght@0,75..100,500..900;1,75..100,500..700&display=swap">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="data-peta.js"></script>
+<style>
+#stage{background:#c3dce5;font-family:'Noto Sans',sans-serif}
+#gl{position:absolute;left:0;top:0;display:block}
+#atas{position:absolute;left:0;top:0;width:100%;height:640px;background:linear-gradient(#f7f5f0 0%,rgba(247,245,240,.95) 58%,rgba(247,245,240,0) 100%);z-index:3}
+#bawah{position:absolute;left:0;bottom:0;width:100%;height:660px;background:linear-gradient(rgba(247,245,240,0),rgba(247,245,240,.96) 20%,#f7f5f0);z-index:3}
+.jd{position:absolute;left:70px;z-index:6;color:#22313a;white-space:nowrap}
+#j1{top:196px;font:700 46px/1 'Noto Sans';color:#7a4a78}
+#j2{top:254px;font:900 132px/1 'Noto Sans';font-stretch:78%;letter-spacing:-.02em}
+#j3{top:398px;font:600 36px/1.25 'Noto Sans';color:#4a5b63}
+.pn{position:absolute;left:0;top:0;z-index:5;white-space:nowrap;font:800 36px/1 'Noto Sans';font-stretch:85%;color:#22313a;-webkit-text-stroke:9px rgba(255,255,255,.95);paint-order:stroke fill;opacity:0}
+.st{position:absolute;z-index:6;opacity:0;color:#22313a}
+.st b{display:block;font:900 84px/1 'Noto Sans';font-stretch:78%;letter-spacing:-.01em;white-space:nowrap;font-variant-numeric:tabular-nums}
+.st i{display:block;margin-top:10px;font:600 34px/1.2 'Noto Sans';color:#4a5b63;white-space:nowrap}
+#osm{position:absolute;left:70px;bottom:240px;z-index:6;font:500 25px/1.3 'Noto Sans';color:#5c6b72}
+</style>
+<!--@BODY-->
+<div id="atas"></div><div id="bawah"></div>
+<div class="jd" id="j1">Kenali lewat peta</div><div class="jd" id="j2">Pasaman Barat</div><div class="jd" id="j3">Provinsi Sumatera Barat, di tepi Samudra Hindia</div>
+<div class="st" id="s1" style="left:70px;bottom:440px"><b></b><i>luas wilayah</i></div>
+<div class="st" id="s2" style="left:610px;bottom:440px"><b></b><i>kecamatan</i></div>
+<div class="st" id="s3" style="left:70px;bottom:296px"><b></b><i>penduduk, perkiraan pertengahan 2025</i></div>
+<div id="osm">Peta © kontributor OpenStreetMap</div>
+<!--@SCRIPT-->
+const WAKTU={angkat:1.1,judul:.5,pin:2.6,data:4.3};
+const C=h=>new THREE.Color(h).convertSRGBToLinear(),V=(x,y,z)=>new THREE.Vector3(x,y,z),DEG=Math.PI/180;
+const REN=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});REN.setPixelRatio(1);REN.setSize(W,H);REN.domElement.id='gl';$('#stage').prepend(REN.domElement);
+const scene=new THREE.Scene();scene.background=new THREE.Color('#c3dce5');
+const cam=new THREE.PerspectiveCamera(30,W/H,1,900);
+/* ---- koordinat: 1 satuan = 1 km, tinggi dilebihkan 3,2x supaya terbaca di HP ---- */
+const [W0,E0,S0,N0]=PETA.kotak,EX=3.2,ANGKAT=8,GW=PETA.gw,GH=PETA.gh;
+const TG=new Uint16Array(Uint8Array.from(atob(PETA.h),c=>c.charCodeAt(0)).buffer);
+const X=lo=>(lo-99.62)*111.32,Z=la=>-(la-.2)*110.57;
+function tinggi(lo,la){const u=clamp((lo-W0)/(E0-W0)*GW-.5,0,GW-1.01),v=clamp((N0-la)/(N0-S0)*GH-.5,0,GH-1.01),i=u|0,j=v|0,a=u-i,b=v-j,g=(p,q)=>TG[q*GW+p];
+  return lerp(lerp(g(i,j),g(i+1,j),a),lerp(g(i,j+1),g(i+1,j+1),a),b)/1000*EX;}
+function medan(sk){const nx=Math.floor(GW/sk),ny=Math.floor(GH/sk),p=new Float32Array(nx*ny*3),uv=new Float32Array(nx*ny*2),ix=new Uint32Array((nx-1)*(ny-1)*6);let k=0;
+  for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){const u=i/(nx-1),v=j/(ny-1),lo=lerp(W0,E0,u),la=lerp(N0,S0,v),n=j*nx+i;p[n*3]=X(lo);p[n*3+1]=tinggi(lo,la);p[n*3+2]=Z(la);uv[n*2]=u;uv[n*2+1]=1-v;
+    if(i<nx-1&&j<ny-1){ix.set([n,n+nx,n+1,n+1,n+nx,n+nx+1],k);k+=6;}}
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(p,3));g.setAttribute('uv',new THREE.BufferAttribute(uv,2));g.setIndex(new THREE.BufferAttribute(ix,1));return g;}
+const muat=src=>new Promise((ok,no)=>{const im=new Image();im.onload=()=>{const t=new THREE.Texture(im);t.anisotropy=REN.capabilities.getMaxAnisotropy();t.needsUpdate=true;ok(t);};im.onerror=()=>no(Error('tekstur peta gagal dimuat'));im.src=src;});
+const U={uPeta:{value:null},uTop:{value:null},uNaik:{value:0},uPudar:{value:0},uT:{value:0}};
+const VS='uniform float uNaik;varying vec2 vU;varying vec3 vP;void main(){vU=uv;vec3 p=position;p.y+=uNaik*NAIK;vP=p;gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);}';
+const KAB='uniform float uJauh;vec3 latar=vec3(.765,.863,.898);vec3 udara(vec3 c,vec3 p){return mix(c,latar,.34*smoothstep(260.,520.,distance(p,cameraPosition)));}';
+const mLuar=new THREE.ShaderMaterial({uniforms:U,vertexShader:VS.replace('NAIK','0.'),fragmentShader:`uniform sampler2D uPeta,uTop;uniform float uPudar,uNaik;varying vec2 vU;varying vec3 vP;${KAB.replace('uniform float uJauh;','')}
+ void main(){vec3 c=texture2D(uPeta,vU).rgb;float g=dot(c,vec3(.3,.59,.11));vec3 p=mix(vec3(g),c,.55);p=mix(p,vec3(.93,.94,.92),.30);float laut=smoothstep(.02,.10,c.b-c.r)*step(.5,c.b);p=mix(p,c,laut);c=mix(c,p,uPudar);
+ float b=0.;for(int i=0;i<12;i++){float a=float(i)*.5236;b+=texture2D(uTop,vU+vec2(-.010,-.007)*uNaik+vec2(cos(a),sin(a)*1.27)*.007*(.4+.6*mod(float(i),2.))*uNaik).r;}c*=1.-.42*uNaik*b/12.;   /* bayangan jatuh di bawah wilayah */
+ vec2 e=min(vU,1.-vU);c=mix(latar,c,smoothstep(0.,.10,min(e.x,e.y)));gl_FragColor=vec4(udara(c,vP),1.);}`});
+const mDalam=new THREE.ShaderMaterial({uniforms:U,vertexShader:VS.replace('NAIK','1.*'+ANGKAT.toFixed(2)),fragmentShader:`uniform sampler2D uPeta,uTop;uniform float uNaik;varying vec2 vU;varying vec3 vP;${KAB.replace('uniform float uJauh;','')}
+ void main(){float m=texture2D(uTop,vU).r;if(m<.5)discard;vec3 c=texture2D(uPeta,vU).rgb;float g=dot(c,vec3(.3,.59,.11));c=mix(vec3(g),c,.86)*vec3(1.02,.985,.97);c=mix(c,(c-.5)*1.10+.5,uNaik);gl_FragColor=vec4(udara(c,vP),1.);}`});
+const luar=new THREE.Mesh(medan(2),mLuar),dalam=new THREE.Mesh(medan(1),mDalam);scene.add(luar,dalam);
+/* ---- dinding irisan + garis batas ungu khas OSM ---- */
+const mDinding=new THREE.ShaderMaterial({side:THREE.DoubleSide,uniforms:U,vertexShader:`attribute float aB;attribute vec3 aN;uniform float uNaik;varying float vB;varying vec3 vN,vP;void main(){vB=aB;vN=aN;vec3 p=position;p.y=mix(-.2,p.y+uNaik*${ANGKAT.toFixed(2)},aB);vP=p;gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);}`,
+ fragmentShader:`uniform float uNaik;varying float vB;varying vec3 vN,vP;${KAB.replace('uniform float uJauh;','')}void main(){float l=.62+.38*max(0.,dot(normalize(vN),normalize(vec3(-.62,.3,.42))));float y=vP.y;vec3 c=mix(vec3(.52,.40,.33),vec3(.80,.69,.55),smoothstep(-.2,${ANGKAT.toFixed(2)},y));c*=.93+.07*step(.5,fract(y*.9+.12*sin(vP.x*.35)+.1*sin(vP.z*.5)));c=mix(c,vec3(.48,.66,.36),smoothstep(.93,.97,vB));gl_FragColor=vec4(udara(c*l*1.12,vP),1.);}`});
+const batasMat=new THREE.ShaderMaterial({transparent:true,depthWrite:false,side:THREE.DoubleSide,uniforms:{...U,uBuka:{value:0}},vertexShader:`attribute float aS;attribute float aE;uniform float uNaik;varying float vS,vE;void main(){vS=aS;vE=aE;vec3 p=position;p.y+=uNaik*${ANGKAT.toFixed(2)};gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);gl_Position.z-=.0016*gl_Position.w;}`,
+ fragmentShader:`uniform float uBuka;varying float vS,vE;void main(){if(vS>uBuka)discard;float a=1.-smoothstep(.55,1.,abs(vE));vec3 c=mix(vec3(1.),vec3(.55,.25,.56),1.-smoothstep(.36,.5,abs(vE)));gl_FragColor=vec4(c,a*.96);}`});
+PETA.cincin.forEach((r,ri)=>{const q=[];for(let i=0;i<r.length-1;i++){const a=r[i],b=r[i+1],n=Math.max(1,Math.ceil(Math.hypot(X(b[0])-X(a[0]),Z(b[1])-Z(a[1]))/.5));for(let k=0;k<n;k++)q.push([lerp(a[0],b[0],k/n),lerp(a[1],b[1],k/n)]);}q.push(q[0]);
+  const p=[],b=[],n=[],ix=[],p2=[],s2=[],e2=[],ix2=[];let sg=0;for(let i=0;i<q.length-1;i++){sg+=X(q[i][0])*Z(q[i+1][1])-X(q[i+1][0])*Z(q[i][1]);}const ar=sg>0?1:-1;
+  q.forEach((c,i)=>{const x=X(c[0]),z=Z(c[1]),y=tinggi(c[0],c[1]),d=q[Math.min(i+1,q.length-1)],e=q[Math.max(i-1,0)];let tx=X(d[0])-X(e[0]),tz=Z(d[1])-Z(e[1]);const l=Math.hypot(tx,tz)||1;tx/=l;tz/=l;
+    p.push(x,y,z,x,y,z);b.push(1,0);n.push(tz*ar,0,-tx*ar,tz*ar,0,-tx*ar);if(i){const k=i*2;ix.push(k-2,k-1,k,k,k-1,k+1);ix2.push(k-2,k-1,k,k,k-1,k+1);}
+    const w=.62;p2.push(x+tz*w,y+.12,z-tx*w,x-tz*w,y+.12,z+tx*w);s2.push(i/q.length,i/q.length);e2.push(1,-1);});
+  const G=(o,I)=>{const g=new THREE.BufferGeometry();for(const k in o)g.setAttribute(k,new THREE.BufferAttribute(new Float32Array(o[k][0]),o[k][1]));g.setIndex(I);return g;};
+  const m1=new THREE.Mesh(G({position:[p,3],aB:[b,1],aN:[n,3]},ix),mDinding),m2=new THREE.Mesh(G({position:[p2,3],aS:[s2,1],aE:[e2,1]},ix2),batasMat);m1.frustumCulled=m2.frustumCulled=false;m2.renderOrder=3;scene.add(m1,m2);});
+/* ---- penanda peta 3D per kecamatan (letak = pusat kecamatan di OSM) ---- */
+const KEC=[['Pasaman',99.828,.109,-1],['Luhak Nan Duo',99.811,.029,1],['Kinali',99.889,-.067,1],['Sasak Ranah Pasisie',99.711,-.005,-1],['Talamau',99.982,.21,0],['Gunung Tuleh',99.772,.222,1],['Sungai Aur',99.618,.236,-1],['Lembah Melintang',99.556,.262,1],['Koto Balingka',99.523,.300,1],['Ranah Batahan',99.47,.393,1],['Sungai Beremas',99.382,.203,0]];
+scene.add(new THREE.HemisphereLight('#ffffff','#b9a9a0',.85));const sun=new THREE.DirectionalLight('#fff3dd',.75);sun.position.set(-60,80,40);scene.add(sun);
+const pr=[];for(let i=0;i<=26;i++){const a=-Math.PI/2+i/26*Math.PI;pr.push(new THREE.Vector2(Math.max(.001,1.5*Math.cos(a)*(a<0?Math.pow(1+a/(Math.PI/2),.55)*.98+.02:1)),4.2+(a<0?4.2*Math.sin(a):1.5*Math.sin(a))));}
+const gPin=new THREE.LatheGeometry(pr,30),mPin=new THREE.MeshStandardMaterial({color:'#d8432f',roughness:.45}),mPut=new THREE.MeshStandardMaterial({color:'#ffffff',roughness:.6});
+KEC.forEach(k=>{k.g=new THREE.Group();const a=new THREE.Mesh(gPin,mPin),b=new THREE.Mesh(new THREE.SphereGeometry(.78,20,14),mPut);b.position.set(0,4.45,0);b.scale.set(1,1,1);k.b=b;k.g.add(a,b);scene.add(k.g);k.el=mk('div','pn',null,k[0]);k.y=tinggi(k[1],k[2]);});
+/* ---- kamera: [t, lon, lat, jarak, arah°, miring°] (arah 0 = menghadap utara, minus = barat laut) ---- */
+const KAM=[[-1,99.86,.10,50,-6,78],[0,99.84,.10,64,-9,74],[1.4,99.78,.11,150,-20,60],[3,99.71,.095,304,-34,50],[8,99.71,.095,296,-46,44],[9.5,99.71,.095,294,-49,43]];
+function kunci(t){let i=1;while(i<KAM.length-2&&KAM[i+1][0]<=t)i++;const a=KAM[i-1],b=KAM[i],c=KAM[i+1],d=KAM[i+2]||c,h=c[0]-b[0],k=clamp((t-b[0])/h),k2=k*k,k3=k2*k;
+  return b.map((v,j)=>{const m1=(c[j]-a[j])/(c[0]-a[0])*h,m2=d===c?0:(d[j]-b[j])/(d[0]-b[0])*h;return(2*k3-3*k2+1)*v+(k3-2*k2+k)*m1+(-2*k3+3*k2)*c[j]+(k3-k2)*m2;});}
+const v3=V(0,0,0),layar=(x,y,z)=>{v3.set(x,y,z).project(cam);return[(v3.x*.5+.5)*W,(-v3.y*.5+.5)*H];};
+const rb=n=>Math.round(n).toLocaleString('id-ID');
+let siapTex=null;
+function gambar(t){
+  const [,lo,la,D,ar,mi]=kunci(t),A=(ar+nz(t*.35,1)*.4)*DEG,M=(mi+nz(t*.3,2)*.3)*DEG;const tx=X(lo),tz=Z(la);
+  cam.position.set(tx-Math.sin(A)*Math.cos(M)*D,Math.sin(M)*D,tz+Math.cos(A)*Math.cos(M)*D);cam.lookAt(tx,2,tz);cam.updateMatrixWorld();
+  const n=E.back(seg(t,WAKTU.angkat,WAKTU.angkat+1.15));U.uNaik.value=n;U.uPudar.value=sstep(.9,2.2,t);batasMat.uniforms.uBuka.value=E.io(seg(t,.35,1.9))*1.01;
+  KEC.forEach((k,i)=>{const a=WAKTU.pin+i*.14,s=E.back(seg(t,a,a+.5)),j=E.out(seg(t,a,a+.38)),y=k.y+n*ANGKAT+(1-j)*26;k.g.visible=t>a;k.g.position.set(X(k[1]),y,Z(k[2]));k.g.scale.setScalar(Math.max(.01,s)*1.3);k.b.position.set(-Math.sin(A)*.85,4.45,Math.cos(A)*.85);
+    const p=layar(X(k[1]),k.y+n*ANGKAT+5,Z(k[2])),kr=k[3];k.el.style.opacity=E.out(seg(t,a+.28,a+.6));k.el.style.transform=`translate(${p[0]+kr*30}px,${p[1]-(kr?20:88)}px) translateX(${(kr-1)*50}%)`;});
+  REN.render(scene,cam);
+}
+const SCENE={dur:8,sub:{font:"800 60px 'Noto Sans'",aksen:'#c4371f',warna:'#22313a'},audio:{vo:[],sfx:[],music:null},
+  build(tl){wIn(tl,$('#j1'),.15,{st:.06,b:6});wIn(tl,$('#j2'),WAKTU.judul,{st:.1});wIn(tl,$('#j3'),1.2,{st:.04,b:6});},
+  frame(t){if(siapTex===true)gambar(t);
+    [['#s1',3887.77,v=>v.toLocaleString('id-ID',{minimumFractionDigits:2,maximumFractionDigits:2})+' km²'],['#s2',11,rb],['#s3',461867,v=>rb(v)+' jiwa']].forEach(([s,v,f],i)=>{const a=WAKTU.data+i*.35,k=E.out(seg(t,a,a+.5)),e=$(s);e.style.opacity=k;e.style.transform=`translateY(${(1-k)*26}px)`;e.firstChild.textContent=f(v*E.out(seg(t,a,a+1.3)));});},
+  async siap(t){if(siapTex!==true){[U.uPeta.value,U.uTop.value]=await Promise.all([muat(PETA.tekstur),muat(PETA.topeng)]);siapTex=true;}gambar(t);}
+};

@@ -92,7 +92,20 @@ b=io.BytesIO();im.save(b,'JPEG',quality=88,subsampling=0);tex=b.getvalue();im.re
 g=[wkb.loads(r['geometry']) for r in rd('division_area') if r['subtype']=='county' and r['names'] and r['names']['primary']=='Pasaman Barat'][0]
 main=[p for p in sorted(g.geoms,key=lambda p:-p.area) if p.area>2e-5]
 rings=[[[round(c[0],5),round(c[1],5)] for c in p.simplify(.0006).exterior.coords] for p in main]
-mk=Image.fromarray((mask(unary_union(main),TW//2,TH//2)*255).astype('u1'));b=io.BytesIO();mk.save(b,'PNG');mb=b.getvalue()
+pas=[wkb.loads(r['geometry']) for r in rd('division_area') if r['subtype']=='county' and r['names'] and r['names']['primary']=='Pasaman'][0]
+keb=[wkb.loads(r['geometry']) for r in lu if r['class']=='orchard' and 'olygon' in wkb.loads(r['geometry']).geom_type]
+mm=[mask(u,TW//2,TH//2) for u in(unary_union(main),pas,unary_union([k.buffer(0) for k in keb]).intersection(unary_union(main)))]
+mk=Image.fromarray((np.stack(mm,-1)*255).astype('u1'));b=io.BytesIO();mk.save(b,'PNG');mb=b.getvalue()
+import random
+from shapely.geometry import Point
+rr=random.Random(4);sawit=[]
+ku=unary_union([k.buffer(0) for k in keb]).intersection(unary_union(main));mnx,mny,mxx,mxy=ku.bounds
+from shapely.prepared import prep
+pk=prep(ku)
+for _ in range(60000):
+    q=(rr.uniform(mnx,mxx),rr.uniform(mny,mxy))
+    if pk.contains(Point(q)) and all((q[0]-a[0])**2+(q[1]-a[1])**2>.0105**2 for a in sawit): sawit.append((round(q[0],4),round(q[1],4)))
+print('titik sawit',len(sawit),'luas kebun OSM km2',ku.area*111.32*110.57)
 gw,gh=768,601;h=np.asarray(Image.fromarray(H.astype('f4')).resize((gw,gh),Image.BOX));h16=np.clip(h,0,65535).astype('<u2')
 # jalan lintas (trunk) sebagai garis untuk dianimasikan
 tr=linemerge([wkb.loads(r['geometry']) for r in k('trunk') if wkb.loads(r['geometry']).intersects(g)]);tr=[l for l in getattr(tr,'geoms',[tr])]
@@ -102,14 +115,38 @@ import collections
 B=[]
 for r in rd('building'):
     q=wkb.loads(r['geometry']);c=q.centroid
-    if not(99.79<c.x<99.87 and .07<c.y<.145): continue
+    if not(99.785<c.x<99.875 and .065<c.y<.15): continue
     mr=q.minimum_rotated_rectangle
     if mr.geom_type!='Polygon': continue
     e=list(mr.exterior.coords);a1=math.hypot(e[1][0]-e[0][0],e[1][1]-e[0][1])*111320;a2=math.hypot(e[2][0]-e[1][0],e[2][1]-e[1][1])*111320
     if a1*a2<25: continue
     B.append([round(c.x,6),round(c.y,6),round(a1,1),round(a2,1),round(math.atan2(e[1][1]-e[0][1],e[1][0]-e[0][0]),3)])
 print('bangunan',len(B),'cincin',[len(r) for r in rings],'jalan',len(jal),sum(map(len,jal)),'luas laut',oc.area)
+KB=(99.785,.065,99.875,.15);KW,KH=3072,2882
+kx=lambda lo,la:((lo-KB[0])/(KB[2]-KB[0])*KW*2,(KB[3]-la)/(KB[3]-KB[1])*KH*2)
+ki=Image.new('RGB',(KW*2,KH*2),'#f2efe9');kd=ImageDraw.Draw(ki);kbx=box(*KB)
+def kisi(rows,col):
+    for r in rows:
+        q=wkb.loads(r['geometry'])
+        if 'olygon' not in q.geom_type: continue
+        q=q.buffer(0).intersection(kbx)
+        for p in getattr(q,'geoms',[q]):
+            if p.geom_type=='Polygon' and not p.is_empty: kd.polygon([kx(*c[:2]) for c in p.exterior.coords],fill=col)
+kisi(by(lc,'forest'),'#c4ddb0');kisi(by(lc,'shrub'),'#d3dfbb');kisi(by(lc,'crop'),'#eef0d5');kisi(by(lc,'grass'),'#d8ecc2');kisi([r for r in lu if r['class']=='orchard'],'#aedfa3');kisi(by(lc,'urban'),'#e6e2de');kisi([r for r in lu if r['class']=='residential'],'#e2dedb');kisi([r for r in lu if r['class']=='school'],'#ffffe5');kisi([r for r in wt if r['subtype']!='ocean'],'#aad3df')
+def kgar(cl,w,c,src=None):
+    for r in (src or k(*cl)):
+        q=wkb.loads(r['geometry'])
+        if 'Line' not in q.geom_type or not q.intersects(kbx): continue
+        for l in getattr(q,'geoms',[q]):
+            t=[kx(*c2[:2]) for c2 in l.coords];kd.line(t,fill=c,width=w,joint='curve')
+            for x,y in(t[0],t[-1]): kd.ellipse((x-w/2,y-w/2,x+w/2,y+w/2),fill=c)
+kgar(0,12,'#aad3df',[r for r in wt if r['class'] in('stream','canal')]);kgar(0,24,'#aad3df',[r for r in wt if r['class']=='river'])
+kc=('residential','living_street','unclassified','service','unknown')
+for cl,w1,c1,w2,c2 in((kc,11,'#c4beb8',7,'#ffffff'),(('tertiary',),20,'#a9a49d',14,'#ffffff'),(('secondary',),28,'#b08d3c',21,'#f7dc8f'),(('trunk',),36,'#b8492e',27,'#f78f6b')): kgar(cl,w1,c1);kgar(cl,w2,c2)
+ki=ki.resize((KW,KH),Image.LANCZOS);b=io.BytesIO();ki.save(b,'JPEG',quality=88,subsampling=0);kota=b.getvalue();ki.resize((900,844)).save('cek-kota.jpg')
+bs=[q for q in B if KB[0]+.004<q[0]<KB[2]-.004 and KB[1]+.004<q[1]<KB[3]-.004]
 e=lambda b:base64.b64encode(b).decode()
-json_=json.dumps({'kotak':[W0,E0,S0,N0],'gw':gw,'gh':gh,'h':e(h16.tobytes()),'cincin':rings,'jalan':jal},separators=(',',':'))
+json_=json.dumps({'kotak':[W0,E0,S0,N0],'gw':gw,'gh':gh,'h':e(h16.tobytes()),'cincin':rings,'jalan':jal,'sawit':sawit,'pasaman':[[[round(c[0],4),round(c[1],4)] for c in p.simplify(.0008).exterior.coords] for p in polys(pas)]},separators=(',',':'))
 open(OUT+'/data-peta.js','w').write('window.PETA='+json_+';\nPETA.tekstur="data:image/jpeg;base64,'+e(tex)+'";\nPETA.topeng="data:image/png;base64,'+e(mb)+'";\n')
-json.dump(B,open('bangunan.json','w'))
+fb=np.array(bs,'<f4');open(OUT+'/data-kota.js','w').write('PETA.kotaKotak='+json.dumps(KB)+';PETA.kota="data:image/jpeg;base64,'+e(kota)+'";PETA.bangunan="'+e(fb.tobytes())+'";')
+print('bangunan dipakai',len(bs))

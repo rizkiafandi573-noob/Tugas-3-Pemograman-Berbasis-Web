@@ -18,7 +18,9 @@ Suara: Bunga (perempuan muda, hangat, ramah), ElevenLabs v4, id QB4rQO40on5EoFuU
 - UU 38/2003: peraturan.bpk.go.id/Details/44168
 - Ketinggian Talamau: sumber berbeda, 2.911 sampai 2.920 m (VolcanoDiscovery, Gunung Bagging, Popmama)
 - Sawit: Pemkab, dikutip Koran Jakarta 27 April 2025; tahun data tidak disebut
-- Jagung: 196.101 ton, dikutip Merdeka.com dan Hantaran; belum dicocokkan dengan BPS
+- Jagung: 196.101 ton dan luas panen 31.923 ha, dikutip Merdeka.com dan Hantaran; belum dicocokkan dengan BPS
 - Teluk Tapang: infopublik.id, target Pemprov Sumbar
 - Tiga etnis: jurnal di neliti.com (317179)
 - Peta: OpenStreetMap lewat Overture Maps; tutupan lahan ESA WorldCover; ketinggian Terrain Tiles
+- Jumlah bangunan Simpang Ampek (14.522) dihitung dari data Overture Maps di kotak sekitar kota, bukan data resmi jumlah rumah
+- Teluk Tapang tidak diberi titik di peta karena koordinat pastinya tidak ditemukan

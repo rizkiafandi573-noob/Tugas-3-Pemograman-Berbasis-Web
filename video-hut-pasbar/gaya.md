@@ -8,3 +8,4 @@
 - Tanda tangan gerak: kawanan kuntul putih melintas dan menuntun pindah adegan
 - Pembeda: gunung terpantul di sawah tergenang
 - Catatan: pemandangan adalah ilustrasi, bukan bentuk persis lokasi
+- Penutup menyambung ke pembuka (loop): awan hangat menutup 57,3-58,7 lalu membuka ke gambar detik 0

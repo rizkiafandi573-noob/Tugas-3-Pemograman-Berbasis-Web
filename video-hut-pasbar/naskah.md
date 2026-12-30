@@ -1,5 +1,5 @@
 # Naskah 60 detik (disetujui)
-Suara (tes, belum disetujui): Pak Kasim (QJFzj9cOAZRPn42eGUoO) · eleven_v4 · bahasa Indonesia
+Suara: Pak Kasim (QJFzj9cOAZRPn42eGUoO) · eleven_v4 · bahasa Indonesia
 
 | # | Adegan (yang terlihat) | Kalimat VO | Detik |
 |---|---|---|---|

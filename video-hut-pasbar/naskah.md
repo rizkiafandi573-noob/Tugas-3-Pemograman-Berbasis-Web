@@ -1,4 +1,6 @@
-# Naskah 60 detik (draf, menunggu persetujuan)
+# Naskah 60 detik (disetujui)
+Suara (tes, belum disetujui): Pak Kasim (QJFzj9cOAZRPn42eGUoO) · eleven_v4 · bahasa Indonesia
+
 | # | Adegan (yang terlihat) | Kalimat VO | Detik |
 |---|---|---|---|
 | 1 | Fajar, Talamau terpantul di sawah, kuntul melintas | Dari kaki Gunung Talamau, pagi datang membawa harapan bagi seluruh negeri. | 0-7 |

@@ -1,5 +1,7 @@
 # Naskah: Pasaman Barat dalam peta 3D (menunggu persetujuan)
 
+Suara: Bunga (perempuan muda, hangat, ramah), ElevenLabs v4, id QB4rQO40on5EoFuUU34K. Dipilih pengguna.
+
 | # | Yang terlihat | Voiceover | Info di layar |
 |---|---|---|---|
 | 1 | Peta OSM dari atas, wilayah Pasaman Barat terangkat jadi maket 3D, 11 pin jatuh | Ini Pasaman Barat. Hampir empat ribu kilometer persegi, sebelas kecamatan, dan lebih dari empat ratus enam puluh ribu jiwa. | 3.887,77 km2; 11 kecamatan; 461.867 jiwa (pertengahan 2025) |

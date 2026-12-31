@@ -1,0 +1,11 @@
+# Gaya: Maket Peta OSM (racikan)
+- Kamera: lensa panjang 30°, terbang dari atas lalu merendah dan mengorbit pelan, tidak pernah diam
+- Cahaya: matahari hangat dari barat daya, bayangan nyata, kabut pucat di tepi maket
+- Palet: krem darat #F2EFE9 · laut #A9D3DF · hijau kebun #AEDFA3 · tinta #17313A · aksen merah pin #D6402B
+- Bahan: karton peta, potongan tanah berlapis di sisi balok, rumah & pohon miniatur
+- Tipografi: Bricolage Grotesque 800 (judul, angka) + Figtree 700/800 (label, subtitle), tinta dengan tepi putih seperti label peta
+- Subtitle: per kata, tanpa kotak, kata kunci merah pin
+- Tanda tangan gerak: wilayah terangkat dari peta sebagai balok
+- Suara: VO perempuan hangat, musik lembut .12
+- Data peta: OpenStreetMap lewat Overture Maps 2026-12-16; ketinggian Terrarium (AWS Open Data), dilebihkan 3x
+- Bentuk wilayah = ILUSTRASI (sel Voronoi antar titik nagari, luas disamakan dengan Perda). Bukan batas resmi.

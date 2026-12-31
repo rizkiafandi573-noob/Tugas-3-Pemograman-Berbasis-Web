@@ -322,12 +322,12 @@ const KK = [[0, -34, 64, 25, -.6, 0, 2.2], [2.3, -20, 48, 47, 0, .3, 2], [5, -5,
   [14.7, -26, 31, 16, -.2, 0, 3], [20, 8, 28, 13, 0, 0, 3.1],
   [21.6, 22, 25, 12.5, .2, 0, 3.7], [23.2, 38, 23, 12.5, .3, 0, 3.7],
   [25.4, 56, 20, 13, -.2, 0, 3.4], [29, 68, 16, 15, -1.4, 0, 2.9],
-  [31.6, 10, 44, 49, 0, .3, 1.8], [35.4, -6, 40, 52, 0, .3, 1.8]];
+  [31.6, 10, 44, 49, 0, .3, 1.8], [35.4, -6, 40, 52, 0, .3, 1.8], [37, -11, 39, 53, 0, .3, 1.8]];
 function kunci(t) { let i = 0; while (i < KK.length - 2 && t > KK[i + 1][0]) i++; const g = j => KK[clamp(j, 0, KK.length - 1)], a = g(i - 1), b = g(i), c = g(i + 1), d = g(i + 2), h = c[0] - b[0], u = clamp((t - b[0]) / h, 0, 1);
   return b.map((_, n) => { if (!n) return t; const m0 = i ? (c[n] - a[n]) / (c[0] - a[0]) * h : (c[n] - b[n]), m1 = i < KK.length - 2 ? (d[n] - b[n]) / (d[0] - b[0]) * h : (c[n] - b[n]) * .6, u2 = u * u, u3 = u2 * u; return (2 * u3 - 3 * u2 + 1) * b[n] + (u3 - 2 * u2 + u) * m0 + (-2 * u3 + 3 * u2) * c[n] + (u3 - u2) * m1; }); }
 
 const SCENE = {
-  dur: 35.2,
+  dur: 36,
   sub: {font: "800 68px Figtree,sans-serif", warna: '#17313A', aksen: '#D6402B', kunci: ['Sikilang', 'Tambo', 'Minangkabau', 'Aia', 'Bangih', 'jorong', 'melaut', 'bertani', '40', 'kilometer', 'putih'], maks: 4, y: .765},
   audio: {vo: VO.filter(v => v[0] !== 'vo-06' || window.ADA_VO6).map(v => ({src: `assets/audio/${v[0]}.mp3`, at: v[1], teks: ''})),
     sfx: [{src: 'assets/audio/sfx-angkat.mp3', at: .2, vol: .3}, {src: 'assets/audio/sfx-pin.mp3', at: 2.55, vol: .3}, {src: 'assets/audio/sfx-angin.mp3', at: 6.6, vol: .16}, {src: 'assets/audio/sfx-pin.mp3', at: 9.6, vol: .22}, {src: 'assets/audio/sfx-angin.mp3', at: 12.4, vol: .18}, {src: 'assets/audio/sfx-ombak.mp3', at: 20.1, vol: .13}, {src: 'assets/audio/sfx-angkat.mp3', at: 29.3, vol: .26}],

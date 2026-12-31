@@ -157,7 +157,7 @@ const awan = [[-13, 5.4, 3, 1], [8.5, 6, -5, 1.2], [-9, 6.4, -7, 1.1]].map(([x, 
 const pj = new THREE.Vector3(), LB = [
   {t: 'Kampung Sikilang', k: '', p: () => [KP[0], naik + .1 + 1.45 * pin.scale.x, KP[1]], a: () => WAKTU.labKampung, b: 20.2},
   {t: 'Samudra Hindia', k: 'air', p: () => [-4.6, 0, 6.6], a: () => WAKTU.labLaut, b: 7},
-  {t: 'Sungai Aur', k: 'air', p: () => [4.3, naik + .3, 2.2], a: () => WAKTU.labSungai, b: 7},
+  {t: 'Sungai Aur', k: 'air', p: () => [4.6, naik, 3.5], a: () => WAKTU.labSungai, b: 7},
   {t: 'Air Bangis', k: '', p: () => [ABP[0], 2.1, ABP[1]], a: () => WAKTU.bangih, b: 12.4},
   {t: 'Kampung Sikilang', k: '', p: () => [KP[0], naik + 1.55, KP[1]], a: () => 31.6, b: 99}
 ].map(o => (o.el = mk('div', 'lab tepi ' + o.k, $('#stage'), o.t), o));

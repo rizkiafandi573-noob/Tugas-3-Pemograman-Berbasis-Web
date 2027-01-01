@@ -1,10 +1,10 @@
-# Naskah: Gunung Pasaman (draf 1, menunggu persetujuan)
+# Naskah: Gunung Pasaman (disetujui)
 
 | # | Adegan | Kalimat |
 |---|---|---|
 | 1 | Gunung tumbuh dari peta, ±2.190 mdpl | Kenal Gunung Pasaman? Tingginya sekitar dua ribu seratus sembilan puluh meter. |
 | 2 | Dua puncak dan garis jarak | Jangan tertukar dengan Talamau, tetangganya yang lebih tinggi. |
-| 3 | Tiga puncak sejajar | Keduanya gunung api tua, satu barisan dengan Bukit Nilam. |
+| 3 | Tiga puncak sejajar | Ada satu lagi yang jarang dikenal: Bukit Nilam. Ketiganya satu kompleks gunung api tua. |
 | 4 | Gunung terbelah | Letusannya belum pernah tercatat dengan pasti. |
 | 5 | Lereng hutan berkabut | Gunung ini jarang didaki, dan dilaporkan tidak dibuka untuk umum. |
 | 6 | Maket saat senja | Gunung Pasaman. Cukup dipandang, sudah menawan. |

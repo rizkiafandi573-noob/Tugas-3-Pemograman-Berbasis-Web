@@ -64,14 +64,13 @@ html,body{margin:0;height:100%;background:#000;overflow:hidden}
 <div class="at" id="kick">Kabupaten Pasaman Barat</div>
 <div class="at tepi" id="jud">Nagari Talu</div>
 <div class="at" id="sta"><div><b class="tepi" id="a1"></b><span>luas, sebelum pemekaran</span></div><div><b class="tepi" id="a2"></b><span>penduduk, data 2017</span></div></div>
-<div class="at" id="kredit">Medan asli, tinggi dibesarkan 1,7×. Tokoh dan kebun adalah ilustrasi. Peta: © OpenStreetMap, Overture Maps</div>
 <div id="senja"></div>
 <div class="at kk" id="k2">Awal kemerdekaan sampai 1947</div><div class="at tepi jj" id="j2">Pernah jadi<br>ibu kota</div>
 <div class="at kk" id="k3">Asal nama, cerita turun-temurun</div><div class="at tepi jj" id="jt">Tolu = tiga</div>
 <div class="at kk" id="k4">Hasil pemekaran</div><div class="at tepi jj" id="j4">Kini tiga nagari</div>
 <div class="at kk" id="k5">Cabai, bawang, dan ikan</div><div class="at tepi jj" id="j5">Tanah subur</div>
 <div class="at kk" id="k6">Terima kasih sudah menonton</div><div class="at tepi" id="j6" style="top:262px;font:800 150px/.96 'Bricolage Grotesque',sans-serif;letter-spacing:-.035em;opacity:0">Nagari Talu</div>
-<div class="at" id="kr2">Sumber: Pemkab Pasaman, BPS, Langgam, Wikipedia, Detik, situs Nagari Tabek Sirah Talu.<br>Medan: Terrain Tiles (AWS). Peta: © OpenStreetMap, Overture Maps. Suara: ElevenLabs</div>
+<div class="at" id="kr2">Peta: © OpenStreetMap, Overture Maps. Tokoh dan kebun: ilustrasi.<br>Suara: ElevenLabs. Sumber lengkap di caption.</div>
 <svg id="mfLab" viewBox="0 0 1080 1920"></svg>
 <div id="mfSub"></div>
 <div id="grain"></div>
@@ -339,7 +338,7 @@ const SCENE = {
     const P = (k, j, a, b) => { wIn(tl, $(k), a, {st: .04}); wOut(tl, $(k), b); wIn(tl, $(j), a + .15, {st: .09}); wOut(tl, $(j), b); };
     P('#k2', '#j2', A2 + .2, A3 - .2); P('#k3', '#jt', A3 + .2, A4 - .2); P('#k4', '#j4', A4 + .2, A5 - .3); P('#k5', '#j5', A5 + .3, A6 - .1); P('#k6', '#j6', A6 + 1.4, 60); },
   frame(t) {
-    const ang = t < G1; $('#kabut').style.opacity = $('#kredit').style.opacity = ang ? 0 : 1; $('#k0').style.visibility = $('#j0').style.visibility = ang ? 'visible' : 'hidden'; tembusAwan(t); if (ang) { LB.forEach(o => { o.el.style.opacity = 0; }); $('#sta').style.opacity = 0; $('#senja').style.opacity = 0; $('#kr2').style.opacity = 0; bumi(t); return; } LBB.forEach(o => { o.el.style.opacity = 0; });
+    const ang = t < G1; $('#kabut').style.opacity = ang ? 0 : 1; $('#k0').style.visibility = $('#j0').style.visibility = ang ? 'visible' : 'hidden'; tembusAwan(t); if (ang) { LB.forEach(o => { o.el.style.opacity = 0; }); $('#sta').style.opacity = 0; $('#senja').style.opacity = 0; $('#kr2').style.opacity = 0; bumi(t); return; } LBB.forEach(o => { o.el.style.opacity = 0; });
     const hd = E.io(seg(t, ...WAKTU.angkat)), gr = Math.max(.002, E.io(seg(t, ...WAKTU.tumbuh)));
     maket.position.y = -.02 + NAIK * hd + hd * Math.sin(t * 1.2) * .02; medan.scale.y = gr; hutan.scale.y = gr; hutan.visible = gr > .05; DD.forEach(d => d.atur(d.titik, gr)); lubang.material.opacity = Math.min(1, hd * 8);
     const [, su, mi, jr, x, y, z] = kunci(t), a = (su + nz(t * .35, 2) * .4) * Math.PI / 180, b = mi * Math.PI / 180;
@@ -363,7 +362,7 @@ const SCENE = {
     REN.render(scene, cam);
     LB.forEach(o => { const q3 = o.p(); cam.updateMatrixWorld(); pj.set(q3[0], q3[1] + maket.position.y, q3[2]).project(cam); const q = E.out(seg(t, o.a(), o.a() + .5)) * (1 - seg(t, o.b, o.b + .3)), w = o.el.offsetWidth, lx = clamp((pj.x * .5 + .5) * W - w / 2, AMAN.kiri, AMAN.kanan - w), ly = (-pj.y * .5 + .5) * H - 46; o.el.style.opacity = q; o.el.style.transform = `translate(${lx}px,${ly + (1 - q) * 22}px)`; });
     const s = E.out(seg(t, WAKTU.angka, WAKTU.angka + .4)) * (1 - seg(t, A2 - .2, A2 + .1)), nk = E.out(seg(t, WAKTU.angka, WAKTU.angka + 1.1)); $('#sta').style.opacity = s; $('#sta').style.transform = `translateY(${(1 - s) * 30}px)`; $('#a1').textContent = (99.4 * nk).toFixed(1).replace('.', ',') + ' km²'; $('#a2').textContent = Math.round(8020 * nk).toString().replace(/\B(?=(\d{3})+$)/g, '.') + ' jiwa';
-    const kr = seg(t, A6 + 1.5, A6 + 1.9); $('#kredit').style.opacity = 1 - kr; $('#kr2').style.opacity = kr;
+    const kr = seg(t, A6 + 1.5, A6 + 1.9); $('#kr2').style.opacity = kr;
   }
 };
 </script>

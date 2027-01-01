@@ -1,1 +1,1 @@
-window.ADA_VO6=false;
+window.ADA_VO6=true;

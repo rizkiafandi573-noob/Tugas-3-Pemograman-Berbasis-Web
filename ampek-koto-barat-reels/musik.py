@@ -33,4 +33,8 @@ T=lambda d:np.arange(int(SR*d))/SR
 t=T(2.2); save(nm(saring(rg.normal(size=len(t)),30,190)*np.sin(np.pi*t/2.2)**1.3+.02*np.sin(2*np.pi*(45+14*t)*t)*np.sin(np.pi*t/2.2)),'sfx-angkat')
 t=T(1.1); save(nm(saring(rg.normal(size=len(t)),250,1500)*np.sin(np.pi*t/1.1)**2),'sfx-angin')
 t=T(.5); save(nm(np.sin(2*np.pi*(300+500*np.exp(-28*t))*t)*np.exp(-13*t)),'sfx-pin')
-t=T(9.6); x=saring(rg.normal(size=len(t)),180,1500)*(.35+.65*np.sin(np.pi*t/3.2)**2)*np.minimum(1,t/1)*np.minimum(1,(9.6-t)/1.2); save(nm(x),'sfx-ombak')
+# motor: beberapa mesin dengan gas naik-turun
+t=T(6.2); x=0
+for k in range(4):
+    p=95+18*k+38*np.sin(2*np.pi*(.42+.07*k)*t+k*1.9)+14*np.sin(2*np.pi*1.3*t+k); h=2*np.pi*np.cumsum(p)/SR; x=x+sum(np.sin(h*j)/j for j in range(1,9))*(.6+.4*np.sin(2*np.pi*(.3+.05*k)*t+k*2))
+save(nm(saring(x+.25*rg.normal(size=len(t)),70,1300)*np.minimum(1,t/.8)*np.minimum(1,(6.2-t)/1.3)),'sfx-motor')

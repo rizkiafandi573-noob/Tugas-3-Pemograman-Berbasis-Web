@@ -1,4 +1,4 @@
-# Naskah: Nagari Ampek Koto Barat (draf 1, menunggu persetujuan)
+# Naskah: Nagari Ampek Koto Barat (disetujui, suara selesai: 413 kredit)
 
 | # | Adegan | Kalimat |
 |---|---|---|

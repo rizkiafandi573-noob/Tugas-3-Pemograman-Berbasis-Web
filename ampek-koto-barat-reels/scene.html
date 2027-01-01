@@ -45,10 +45,10 @@
 <!--@SCRIPT-->
 /* Satuan dunia: 1 unit = 0,5 km. x timur, z selatan. Semua gerak dihitung dari t. */
 /* mulai adegan 2-6 dan durasi: geser di sini setelah suara ada */
-const A2 = 6.6, A3 = 13.1, A4 = 21.5, A5 = 25.5, A6 = 31.3, DUR = 37, JR = [15.3, 16.2, 17.6, 19.4];
-const WAKTU = {angkat: [.25, 2.3], tumbuh: [1.3, 3.2], judulKeluar: 3.5, angka: 3.8, labKampung: 2.5,
+const A2 = 6.2, A3 = 12.8, A4 = 21.6, A5 = 25.1, A6 = 31, DUR = 37.6, JR = [15.03, 15.91, 17.43, 19.51];
+const WAKTU = {angkat: [.25, 2.3], tumbuh: [1.3, 3.2], judulKeluar: 3, angka: 3.3, labKampung: 2.5,
   garis: [A2 + 1, A2 + 2.6], turun: [A3 - .4, A3 + 1.6], naikLagi: [A6 + .2, A6 + 2.2]};
-const VO = [['vo-01', .3], ['vo-02', A2 + .2], ['vo-03', A3 + .2], ['vo-04', A4 + .2], ['vo-05', A5 + .2], ['vo-06', A6 + .3]];
+const VO = [['vo-01', .3], ['vo-02', 6.1], ['vo-03', 12.95], ['vo-04', 21.75], ['vo-05', 25.2], ['vo-06', 31.2]];
 const PT = window.PETA, RR = PT.R, C = h => new THREE.Color(h).convertSRGBToLinear();
 const REN = new THREE.WebGLRenderer({antialias: true, preserveDrawingBuffer: true});
 REN.setPixelRatio(1); REN.setSize(W, H); REN.domElement.id = 'gl'; $('#stage').prepend(REN.domElement);
@@ -186,7 +186,7 @@ const KK = [[0, -40, 62, 17, -.6, 0, 0], [2.3, -26, 46, 44, -.8, .3, 0], [4.6, -
   [A3 + 1.9, -24, 33, 6.4, .1, .35, -.1], [A4 - .4, 16, 28, 5, .1, .35, -.1],
   [A4 + 1.3, 64, 25, 3.5, KI[0], .28, KI[1]], [A5 - .3, 80, 21, 3.1, KI[0], .26, KI[1]],
   [A5 + 1.3, 20, 37, 5.6, AR[0], .42, AR[1]], [A6, -22, 32, 5.1, AR[0], .42, AR[1]],
-  [A6 + 2.5, -46, 20, 58, 1, 7.4, -1], [DUR, -52, 17.5, 60, 1, 8.3, -1], [DUR + 2, -54, 17, 61, 1, 8.3, -1]];
+  [A6 + 2, -46, 18, 70, 2, 5.4, -1], [DUR, -52, 15, 72, 2, 5.6, -1], [DUR + 2, -54, 14.5, 73, 2, 5.6, -1]];
 /* spline monoton: kamera tidak pernah melewati sasaran; jarak dihitung di skala log */
 const nilaiK = (j, n) => n === 3 ? Math.log(KK[j][3]) : KK[j][n], landai = (j, n) => { const f = i => (nilaiK(i + 1, n) - nilaiK(i, n)) / (KK[i + 1][0] - KK[i][0]); if (!j) return f(0); if (j === KK.length - 1) return f(j - 1); const a = f(j - 1), b = f(j); return a * b <= 0 ? 0 : 2 * a * b / (a + b); };
 function kunci(t) { let i = 0; while (i < KK.length - 2 && t > KK[i + 1][0]) i++; const h = KK[i + 1][0] - KK[i][0], u = clamp((t - KK[i][0]) / h, 0, 1), u2 = u * u, u3 = u2 * u;
@@ -200,7 +200,7 @@ const SCENE = {
     music: {src: 'assets/audio/musik.mp3', vol: .13}},
   build(tl) { wIn(tl, $('#kick'), .1, {st: .05}); wOut(tl, $('#kick'), WAKTU.judulKeluar); wIn(tl, $('#jud'), .2, {st: .1}); wOut(tl, $('#jud'), WAKTU.judulKeluar);
     const P = (k, j, a, b) => { wIn(tl, $(k), a, {st: .04}); wOut(tl, $(k), b); if (j) { wIn(tl, $(j), a + .15, {st: .09}); wOut(tl, $(j), b); } };
-    P('#k2', '#j2', A2 + .3, A3 - .5); P('#k3', null, A3 + .4, A4 - .4); P('#k4', '#j4', A4 + .2, A5 - .3); P('#k5', '#j5', A5 + .2, A6 - .2); P('#k6', '#j6', A6 + 1.6, 60); },
+    P('#k2', '#j2', A2 + .3, A3 - .5); P('#k3', null, A3 + .4, A4 - .1); P('#k4', '#j4', A4 + .3, A5 - .3); P('#k5', '#j5', A5 + .2, A6 - .2); P('#k6', '#j6', A6 + 1.6, 60); },
   frame(t) {
     const k = seg(t, ...WAKTU.angkat), e = E.io(k); const hd = e * (1 - E.io(seg(t, ...WAKTU.turun))) + E.io(seg(t, ...WAKTU.naikLagi)), dekat = E.io(seg(t, A3 - .2, A3 + 1.7)) * (1 - E.io(seg(t, A6, A6 + 2))); naik = 2.15 * hd + hd * Math.sin(t * 1.3) * .03;
     balok.position.y = .02 + naik; lubang.material.opacity = Math.min(1, hd * 8);
@@ -225,7 +225,7 @@ const SCENE = {
     REN.render(scene, cam);
     LB.forEach(o => { pj.set(...o.p()).project(cam); const q = E.out(seg(t, o.a(), o.a() + .5)) * (1 - seg(t, o.b, o.b + .35)), w = o.el.offsetWidth, lx = clamp((pj.x * .5 + .5) * W - w / 2, AMAN.kiri, AMAN.kanan - w), ly = (-pj.y * .5 + .5) * H - 46; o.el.style.opacity = q; o.el.style.transform = `translate(${lx}px,${ly + (1 - q) * 24}px)`; });
     const s = E.out(seg(t, WAKTU.angka, WAKTU.angka + .4)) * (1 - seg(t, A2 - .1, A2 + .2));
-    JR.forEach((w, i) => { const q = E.back(seg(t, w - .08, w + .3)), el = $('#j3').children[i]; $('#j3').style.opacity = 1 - seg(t, A4 - .4, A4 - .1); el.style.opacity = Math.min(1, q); el.style.transform = `translateY(${(1 - q) * 40}px)`; });
+    JR.forEach((w, i) => { const q = E.back(seg(t, w - .08, w + .3)), el = $('#j3').children[i]; $('#j3').style.opacity = 1 - seg(t, A4 - .1, A4 + .15); el.style.opacity = Math.min(1, q); el.style.transform = `translateY(${(1 - q) * 40}px)`; });
     const kr = seg(t, A6 + 1.5, A6 + 1.9); $('#kredit').style.opacity = 1 - kr; $('#kr2').style.opacity = kr; $('#sta').style.opacity = s; $('#sta').style.transform = `translateY(${(1 - s) * 30}px)`;
     $('#a1').textContent = angka(19.754 * E.out(seg(t, WAKTU.angka, WAKTU.angka + 1)), 2) + ' km²'; $('#a2').textContent = angka(Math.round(4304 * E.out(seg(t, WAKTU.angka + .2, WAKTU.angka + 1.3))), 0); $('#a3').textContent = Math.round(987 * E.out(seg(t, WAKTU.angka + .4, WAKTU.angka + 1.6)));
   }

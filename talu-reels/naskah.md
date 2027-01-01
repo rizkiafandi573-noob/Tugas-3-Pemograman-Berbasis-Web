@@ -1,8 +1,8 @@
-# Naskah: Nagari Talu (draf 1, menunggu persetujuan)
+# Naskah: Nagari Talu (draf 1, disetujui, pembuka bola bumi atas permintaan pengguna)
 
 | # | Adegan | Kalimat |
 |---|---|---|
-| 1 | Lembah Talu terangkat, Gunung Talamau di belakang; 99,4 km2, 8.020 jiwa | Pernah ke Talu? Nagari di kaki Gunung Talamau, Pasaman Barat. |
+| 1 | Bola bumi, menukik ke Sumatera Barat, menembus awan; lembah Talu terangkat, Gunung Talamau di belakang; 99,4 km2, 8.020 jiwa | Pernah ke Talu? Nagari di kaki Gunung Talamau, Pasaman Barat. |
 | 2 | Bendera pindah lewat busur ke Lubuk Sikaping | Di awal kemerdekaan, Talu jadi ibu kota Kabupaten Pasaman, lalu pindah ke Lubuk Sikaping tahun 1947. |
 | 3 | Tiga raja bertemu | Konon namanya dari kata tolu, artinya tiga: pertemuan tiga raja. |
 | 4 | Kampung tumbuh, tiga pin | Kini Talu sudah mekar jadi tiga nagari: Talu, Tabek Sirah Talu, dan Sungai Janiah Talu. |

@@ -21,4 +21,4 @@
 ## Catatan
 - Pemandian Air Dingin tidak ditemukan di sumber daring; hanya dari pengguna.
 - Jumlah penduduk dan luas resmi belum ditemukan.
-- Bentuk wilayah, bentuk tugu, serta bentuk dan letak pemandian adalah ilustrasi.
+- Bentuk wilayah, bentuk tugu, serta bentuk dan letak pemandian (di samping Masjid Nurul Iman, info pengguna) adalah ilustrasi.

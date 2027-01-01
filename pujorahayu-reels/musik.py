@@ -33,8 +33,8 @@ T=lambda d:np.arange(int(SR*d))/SR
 t=T(2.2); save(nm(saring(rg.normal(size=len(t)),30,190)*np.sin(np.pi*t/2.2)**1.3+.02*np.sin(2*np.pi*(45+14*t)*t)*np.sin(np.pi*t/2.2)),'sfx-angkat')
 t=T(1.1); save(nm(saring(rg.normal(size=len(t)),250,1500)*np.sin(np.pi*t/1.1)**2),'sfx-angin')
 t=T(.5); save(nm(np.sin(2*np.pi*(300+500*np.exp(-28*t))*t)*np.exp(-13*t)),'sfx-pin')
-# motor: beberapa mesin dengan gas naik-turun
-t=T(6.2); x=0
-for k in range(4):
-    p=95+18*k+38*np.sin(2*np.pi*(.42+.07*k)*t+k*1.9)+14*np.sin(2*np.pi*1.3*t+k); h=2*np.pi*np.cumsum(p)/SR; x=x+sum(np.sin(h*j)/j for j in range(1,9))*(.6+.4*np.sin(2*np.pi*(.3+.05*k)*t+k*2))
-save(nm(saring(x+.25*rg.normal(size=len(t)),70,1300)*np.minimum(1,t/.8)*np.minimum(1,(6.2-t)/1.3)),'sfx-motor')
+# air: gemericik pancuran kolam
+t=T(5.2); x=saring(rg.normal(size=len(t)),500,4200)*(.75+.25*np.sin(2*np.pi*.9*t)); x=x/abs(x).max()
+for _ in range(70):
+    d=T(.09); a=int(rg.uniform(0,5)*SR); q=rg.uniform(500,1300); s=np.sin(2*np.pi*(q+2600*d)*d)*np.exp(-45*d)*rg.uniform(.1,.35); s=s[:len(x)-a]; x[a:a+len(s)]+=s
+save(nm(x*np.minimum(1,t/.7)*np.minimum(1,(5.2-t)/1)),'sfx-air')

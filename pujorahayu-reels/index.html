@@ -199,11 +199,11 @@ function subFrame(t){if(!SUB.frasa.length)return;const c=SUB.cfg;SUB.frasa.forEa
 <script>
 /* Satuan dunia: 1 unit = 0,303 km. x timur, z selatan. Semua gerak dihitung dari t. */
 /* mulai adegan 2-6 dan durasi: geser di sini setelah suara ada */
-const A2 = 5.9, A3 = 10.4, A4 = 15.2, A5 = 20, A6 = 25, DUR = 30, JR = [16.9, 17.9, 19];
+const A2 = 5.7, A3 = 10.3, A4 = 15.2, A5 = 20.2, A6 = 25.2, DUR = 31, JR = [16.78, 17.86, 19.14];
 const ANGKA = [725, 3]; /* luas Jorong Pujorahayu (ha, jurnal UNP), jumlah jorong */
 const WAKTU = {angkat: [.25, 2.3], tumbuh: [1.3, 3.2], judulKeluar: ANGKA ? 3 : A2 - .3, angka: ANGKA ? 3.3 : 999, labKampung: 2.5,
   garis: [A2 + .6, A2 + 2], turun: [A3 - .4, A3 + 1.3], naikLagi: [A6 + .2, A6 + 2]};
-const VO = [['vo-01', .3], ['vo-02', A2 + .1], ['vo-03', A3 + .1], ['vo-04', A4 + .1], ['vo-05', A5 + .1], ['vo-06', A6 + .2]];
+const VO = [['vo-01', .3], ['vo-02', A2], ['vo-03', A3 + .1], ['vo-04', A4 + .1], ['vo-05', A5 + .1], ['vo-06', A6 + .3]];
 const PT = window.PETA, RR = PT.R, C = h => new THREE.Color(h).convertSRGBToLinear();
 const REN = new THREE.WebGLRenderer({antialias: true, preserveDrawingBuffer: true});
 REN.setPixelRatio(1); REN.setSize(W, H); REN.domElement.id = 'gl'; $('#stage').prepend(REN.domElement);
@@ -366,7 +366,7 @@ const pj = new THREE.Vector3(), LB = [
   {t: 'Pujorahayu', k: '', p: () => [0, naik + .1 + 1.45 * pin.scale.x, 0], a: () => WAKTU.labKampung, b: A3 + .2},
   {t: 'Nagari Koto Baru', k: '', p: () => [ABP[0], 2.1, ABP[1]], a: () => A2 + .4, b: A3 - .4},
   {t: 'Masjid Nurul Iman', k: '', p: () => [AR[0] + MJ[0], .58, AR[1] + MJ[1]], a: () => A5 + 1.2, b: A6 - .1},
-  {t: 'Gunung Talamau', k: '', p: () => [45.9, (2855 - DASAR) * .004 + .3, -15.3], a: () => A6 + 2, b: 99}
+  {t: 'Gunung Talamau', k: '', p: () => [45.9, (2855 - DASAR) * .004 - 3.2, -15.3], a: () => A6 + 2.2, b: 99}
 ].map(o => (o.el = mk('div', 'lab tepi ' + o.k, $('#stage'), o.t), o));
 let naik = 0; const angka = (n, d) => n.toLocaleString('id-ID', {minimumFractionDigits: d, maximumFractionDigits: d});
 /* kunci kamera: [t, sudut°, miring°, jarak, targetX, targetY, targetZ] */

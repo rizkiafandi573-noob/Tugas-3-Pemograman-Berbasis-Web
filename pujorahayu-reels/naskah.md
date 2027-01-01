@@ -6,11 +6,11 @@
 | 2 | Garis dari Nagari Koto Baru | Dulu satu jorong, lalu dimekarkan dari Nagari Koto Baru. |
 | 3 | Tugu Wayang | Mayoritas warganya bersuku Jawa, dan ikonnya Tugu Wayang. |
 | 4 | Kampung | Ada tiga jorong: Sukorejo, Sidodadi, dan Sumber Sari. |
-| 5 | Kolam pemandian | Mau segar? Ke Pemandian Air Dingin di Sidodadi. Gratis! |
+| 5 | Sungai pemandian dan Masjid Nurul Iman | Mau segar? Ke Pemandian Air Dingin di Sidodadi. Gratis! |
 | 6 | Maket dan Gunung Talamau | Pujorahayu. Rasa Jawa di Ranah Minang. |
 
 ## Sumber
-- Dari pengguna (warga/pemesan): mayoritas suku Jawa, Tugu Wayang ikonik, tiga jorong, Pemandian Air Dingin gratis di Jorong Sidodadi, pemekaran dari Koto Baru.
+- Dari pengguna (warga/pemesan): mayoritas suku Jawa, Tugu Wayang ikonik, tiga jorong, Pemandian Air Dingin berupa sungai, gratis, di Jorong Sidodadi dekat Masjid Nurul Iman, pemekaran dari Koto Baru.
 - Dibaca lewat ringkasan hasil pencarian (halaman asli tidak terbuka):
   - Tiga jorong, 22 Des 2023: https://dpmn.pasamanbaratkab.go.id/berita/read/pemekaran-kewilayahan-kejorongan-di-nagari-pujorahayu-kecamatan-luhak-nan-duo-jumat-22-des-2023
   - Pemekaran dari Koto Baru (Perda 14/2022): https://www.wikidata.org/wiki/Q121079971

@@ -58,8 +58,15 @@ for a in np.arange(18.5,25.9,.392):   # palu dua orang
 for j in range(260):     # tepuk tangan warga
     a=26.5+rg.random()*3.6; d=T(.05); taruh(nm(saring(rg.normal(size=len(d)),700,3800)*np.exp(-90*d),1),a,.13*min(1,(30.2-a)/1.2+.1),rg.uniform(-.8,.8))
 w=T(1.8); taruh(nm(saring(rg.normal(size=len(w)),250,1500)*np.sin(np.pi*w/1.8)**2,1),30.0,.36)
-gm=1-.97*k(6.6,13.1,.5,2.6); gm*=1-.35*k(13.4,18,.8); gm*=1+.35*k(30.2,D+3,2)
-# nada tunggal yang sepi saat anak memungut layangan
-for a,mm in((10.8,74),(11.7,69),(12.6,71)): b=bel(mm,2.6); taruh(b,a,.16)
-e2=np.minimum(1,(D-t)/1.6); Z=(X*.72*gm[:,None]+S*.55)*np.minimum(1,t/.25)[:,None]*e2[:,None]
-Z=np.tanh(Z*1.5); Z/=abs(Z).max()*1.03; save(Z,'campuran')
+# Musik dari video yang dikirim pengguna (berkas tidak ikut disimpan di GitHub): dipotong di jeda alaminya.
+q=np.frombuffer(subprocess.run(['ffmpeg','-v','error','-i',sys.argv[2],'-f','s16le','-ar',str(SR),'-ac','2','-'],capture_output=True).stdout,'<i2').reshape(-1,2)/32768
+M=np.zeros((n,2))
+def pasang(a,b,ke,msk,klr):   # bagian a-b detik musik diletakkan di detik ke
+    x=q[int(a*SR):int(b*SR)].copy(); u=np.arange(len(x))/SR; x*=(np.minimum(1,u/msk)*np.minimum(1,(u[-1]-u)/klr))[:,None]; o=int(ke*SR); x=x[:n-o]; M[o:o+len(x)]+=x
+pasang(9.45,16.9,0,.05,.5)            # kampung yang ceria, putus saat bumi berguncang
+pasang(0,16.38,13.1,.25,.12)          # bagian pelan di tenda, lalu naik tepat saat warga membangun (18,0)
+pasang(56.15,65.05,29.52,.03,.3)      # bagian akhir saat layangan terbang lagi
+M/=abs(M).max()
+for a,mm in((10.9,74),(11.8,69),(12.5,71)): taruh(bel(mm,2.6),a,.07)
+e2=np.minimum(1,(D-t)/.5); Z=(M*.95+S*.42*(1-.45*k(18,D+2,1))[:,None])*np.minimum(1,t/.05)[:,None]*e2[:,None]
+Z=np.tanh(Z*1.2); Z/=abs(Z).max()*1.03; save(Z,'campuran')

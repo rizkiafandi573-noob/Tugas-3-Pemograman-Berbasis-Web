@@ -1,4 +1,4 @@
-# Simpang Timbo Abu Kajai (draf 1, menunggu persetujuan)
+# Simpang Timbo Abu Kajai (disetujui)
 Cerita tanpa narasi dan hampir tanpa teks, 37,5 detik. Benang merah: satu layang-layang merah.
 
 | Detik | Yang terlihat |

@@ -1,0 +1,9 @@
+{
+  "name": "cek-kedaluwarsa",
+  "version": "2.0.0",
+  "private": true,
+  "description": "Website cek kedaluwarsa barang per batch untuk gudang",
+  "scripts": {
+    "test": "node --test tests/logic.test.js"
+  }
+}

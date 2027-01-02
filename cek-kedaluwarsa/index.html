@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#1d4ed8">
+  <title>Cek Kedaluwarsa Barang</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="top">
+    <div>
+      <h1>Cek Kedaluwarsa</h1>
+      <span id="modeBadge" class="badge"></span>
+    </div>
+    <div id="userBox" class="user" hidden>
+      <span id="userEmail"></span>
+      <button id="btnLogout" class="btn ghost small">Keluar</button>
+    </div>
+  </header>
+
+  <!-- Animasi loading besar (Comet) -->
+  <div id="pageLoader" class="page-loader" role="status" aria-live="polite">
+    <div class="comet" aria-hidden="true"></div>
+    <span>Memuat data…</span>
+  </div>
+
+  <!-- Layar login (hanya mode online) -->
+  <section id="login" class="login" hidden>
+    <form id="loginForm" class="panel">
+      <h2>Masuk</h2>
+      <p class="muted">Pakai akun yang dibuat admin di Supabase.</p>
+      <label>Email <input type="email" name="email" required autocomplete="username"></label>
+      <label>Kata sandi <input type="password" name="password" required autocomplete="current-password"></label>
+      <p id="loginError" class="error" role="alert"></p>
+      <button class="btn primary" type="submit"><span class="btn-text">Masuk</span></button>
+    </form>
+  </section>
+
+  <main id="app" hidden>
+    <div id="sampleBanner" class="banner" hidden>
+      Ini <b>data contoh</b> untuk mencoba. <button id="btnClearSample" class="btn small">Hapus data contoh</button>
+    </div>
+
+    <!-- Scan -->
+    <section class="panel scan">
+      <form id="scanForm" class="scan-row">
+        <input id="scanInput" inputmode="numeric" autocomplete="off" placeholder="Scan atau ketik barcode, lalu Enter" aria-label="Barcode">
+        <button class="btn primary" type="submit">Cari</button>
+        <button class="btn" type="button" id="btnCamera">📷 Scan kamera</button>
+      </form>
+      <div id="scanResult" aria-live="polite"></div>
+    </section>
+
+    <!-- Kartu ringkasan -->
+    <section id="cards" class="cards" aria-label="Ringkasan status"></section>
+
+    <!-- Alat -->
+    <section class="toolbar">
+      <input id="search" type="search" placeholder="Cari nama, SKU, batch, lokasi…" aria-label="Cari">
+      <select id="areaFilter" aria-label="Filter area"></select>
+      <select id="sort" aria-label="Urutkan">
+        <option value="exp">Paling dekat kedaluwarsa</option>
+        <option value="nama">Nama barang</option>
+        <option value="lokasi">Lokasi</option>
+      </select>
+      <div class="tool-buttons">
+        <button class="btn primary" id="btnAdd">+ Tambah</button>
+        <button class="btn" id="btnImport">Impor CSV</button>
+        <button class="btn" id="btnExport">Ekspor CSV</button>
+        <button class="btn" id="btnSettings">Pengaturan</button>
+      </div>
+    </section>
+
+    <section class="panel">
+      <table class="list">
+        <thead>
+          <tr><th>Barang</th><th>Batch</th><th>Kedaluwarsa</th><th>Sisa</th><th>Jumlah</th><th>Lokasi</th><th>Status</th><th>Pemeriksaan</th><th></th></tr>
+        </thead>
+        <tbody id="rows"></tbody>
+      </table>
+      <p id="empty" class="muted center" hidden>Tidak ada batch yang cocok.</p>
+    </section>
+  </main>
+
+  <!-- Dialog: tambah / ubah batch -->
+  <dialog id="dlgBatch">
+    <form id="batchForm" method="dialog" class="form">
+      <h2 id="batchTitle">Tambah batch</h2>
+      <div class="grid2">
+        <label class="full">Nama barang * <input name="nama" required></label>
+        <label>Barcode <input name="barcode" inputmode="numeric"></label>
+        <label>SKU <input name="sku"></label>
+        <label>Kategori <input name="kategori"></label>
+        <label>Nomor batch * <input name="nomor_batch" required></label>
+        <label>Tanggal kedaluwarsa * <input name="tgl_kedaluwarsa" type="date" required></label>
+        <label>Jumlah * <input name="jumlah" type="number" min="0" step="1" required></label>
+        <label>Area <input name="area" placeholder="AREA-A"></label>
+        <label>Rak <input name="rak" placeholder="RACK-A01"></label>
+        <label>Slot <input name="slot" placeholder="A01-03"></label>
+        <label class="full">Catatan <textarea name="catatan" rows="2"></textarea></label>
+      </div>
+      <p class="error" id="batchError" role="alert"></p>
+      <div class="actions">
+        <button class="btn ghost" value="cancel" formnovalidate>Batal</button>
+        <button class="btn primary" id="btnSaveBatch" value="save"><span class="btn-text">Simpan</span></button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Dialog: pemeriksaan fisik -->
+  <dialog id="dlgInspect">
+    <form id="inspectForm" method="dialog" class="form">
+      <h2>Pemeriksaan fisik</h2>
+      <div id="inspectInfo" class="info"></div>
+      <div class="grid2">
+        <label>Jumlah fisik * <input name="jumlah_fisik" type="number" min="0" step="1" required></label>
+        <label>Tanggal di kemasan <input name="tgl_fisik" type="date"></label>
+        <label class="full">Catatan <textarea name="catatan" rows="2"></textarea></label>
+      </div>
+      <p class="muted small">Hasil pemeriksaan hanya dicatat. Jumlah stok di sistem <b>tidak</b> berubah.</p>
+      <p class="error" id="inspectError" role="alert"></p>
+      <div class="actions">
+        <button class="btn ghost" value="cancel" formnovalidate>Batal</button>
+        <button class="btn primary" id="btnSaveInspect" value="save"><span class="btn-text">Simpan hasil</span></button>
+      </div>
+      <h3>Riwayat</h3>
+      <ul id="inspectHistory" class="history"></ul>
+    </form>
+  </dialog>
+
+  <!-- Dialog: impor CSV -->
+  <dialog id="dlgImport">
+    <form id="importForm" method="dialog" class="form">
+      <h2>Impor CSV</h2>
+      <p class="muted small">Kolom wajib: nama, nomor_batch, tgl_kedaluwarsa, jumlah. Pemisah koma atau titik koma. Tanggal YYYY-MM-DD atau DD/MM/YYYY.
+        <a href="#" id="linkTemplate">Unduh contoh file</a></p>
+      <input type="file" id="importFile" accept=".csv,text/csv">
+      <div id="importPreview"></div>
+      <div class="actions">
+        <button class="btn ghost" value="cancel" formnovalidate>Batal</button>
+        <button class="btn primary" id="btnDoImport" value="save" disabled><span class="btn-text">Impor</span></button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Dialog: ekspor -->
+  <dialog id="dlgExport">
+    <form method="dialog" class="form">
+      <h2>Ekspor CSV</h2>
+      <textarea id="exportText" rows="8" readonly></textarea>
+      <div class="actions">
+        <button class="btn ghost" value="cancel">Tutup</button>
+        <button class="btn" type="button" id="btnCopy">Salin</button>
+        <button class="btn primary" type="button" id="btnDownload">Unduh file</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Dialog: pengaturan -->
+  <dialog id="dlgSettings">
+    <form id="settingsForm" method="dialog" class="form">
+      <h2>Pengaturan</h2>
+      <label>Peringatan jika sisa hari ≤ <input name="batasPeringatan" type="number" min="1" step="1" required></label>
+      <label>Kritis jika sisa hari ≤ <input name="batasKritis" type="number" min="0" step="1" required></label>
+      <p class="muted small">Kedaluwarsa = tanggal sudah lewat. Kedaluwarsa hari ini dihitung Kritis.</p>
+      <p class="error" id="settingsError" role="alert"></p>
+      <div class="actions">
+        <button class="btn ghost" value="cancel" formnovalidate>Batal</button>
+        <button class="btn primary" value="save">Simpan</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Dialog: kamera -->
+  <dialog id="dlgCamera" class="camera">
+    <div class="form">
+      <h2>Scan kamera</h2>
+      <div class="video-wrap">
+        <video id="video" playsinline muted></video>
+        <div class="echo" aria-hidden="true"></div>
+      </div>
+      <p id="cameraMsg" class="muted center" role="status">Arahkan kamera ke barcode.</p>
+      <div class="actions">
+        <button class="btn" id="btnCameraClose" type="button">Tutup</button>
+      </div>
+    </div>
+  </dialog>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="js/config.js"></script>
+  <script src="js/vendor/supabase.js"></script>
+  <script src="js/logic.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/scanner.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

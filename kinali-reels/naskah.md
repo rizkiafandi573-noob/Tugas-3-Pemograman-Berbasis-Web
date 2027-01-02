@@ -1,4 +1,4 @@
-# Naskah Kinali (draf 1, menunggu persetujuan)
+# Naskah Kinali (disetujui, tanpa voiceover: kalimat hanya sebagai teks di layar)
 Gaya: satu perahu, dari gambar polos makin nyata di tiap fakta. Mengikuti contoh video dari pengguna.
 
 | # | Yang terlihat | Kalimat |

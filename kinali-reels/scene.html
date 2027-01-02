@@ -14,7 +14,7 @@
 .j em,.s em{font-style:normal;color:#F3A44C}
 #h1{top:300px}#h2{top:300px}#h3{top:300px}
 #coret{position:absolute;left:78px;top:464px;height:10px;width:0;background:#ff5a44;border-radius:5px;z-index:7}
-#daftar{top:300px;opacity:0}#daftar h2{margin:0 0 34px;font-weight:800;font-size:96px;letter-spacing:-.035em}#daftar div{display:flex;gap:30px;font-weight:600;font-size:48px;line-height:1.56}#daftar div b{color:#F3A44C;width:34px}
+#daftar{top:240px;opacity:0}#daftar h2{margin:0 0 34px;font-weight:800;font-size:96px;letter-spacing:-.035em}#daftar div{display:flex;gap:30px;font-weight:600;font-size:48px;line-height:1.56}#daftar div b{color:#F3A44C;width:34px}
 #kr{top:1660px;font-weight:600;font-size:25px;line-height:1.35;opacity:0}
 </style>
 <!--@BODY-->
@@ -29,10 +29,10 @@
 <div class="at j" id="d5">Buaya muara</div><div class="at s" id="e5">23 ekor dalam sekali hitung di Batang Kinali</div>
 <div class="at j" id="d6">Transmigrasi</div><div class="at s" id="e6">Kisahnya diteliti untuk masa 1962–1974</div>
 <div class="at" id="daftar"><h2>Simpan videonya</h2></div>
-<div class="at" id="kr">Gambar ilustrasi. Suara: ElevenLabs. Sumber di caption.</div>
+<div class="at" id="kr">Gambar ilustrasi. Sumber di caption.</div>
 <!--@SCRIPT-->
-/* Satuan meter. Perahu diam di titik nol, laut yang bergeser. Semua dihitung dari t. Waktu masih perkiraan sampai suara jadi. */
-const F = [6.2, 10.6, 15, 19.4, 24, 29], TUTUP = 33.6, DUR = 39, HOOK = 2.7;
+/* Satuan meter. Perahu diam di titik nol, laut yang bergeser. Semua dihitung dari t. Tanpa voiceover: penonton membaca teks. */
+const F = [5.6, 9.4, 13.2, 17.2, 21.4, 26.2], TUTUP = 30.6, DUR = 36, HOOK = 2.7;
 const C = h => new THREE.Color(h).convertSRGBToLinear(), V = (x, y, z) => new THREE.Vector3(x, y, z);
 const REN = new THREE.WebGLRenderer({antialias: true, preserveDrawingBuffer: true, alpha: false});
 REN.setPixelRatio(1); REN.setSize(W, H); REN.domElement.id = 'gl'; $('#stage').prepend(REN.domElement);
@@ -162,18 +162,19 @@ const WARNA = { polos: ['#4f93c4', '#bcd6e2', '#fff0d8', 2.1, .0016], terang: ['
 Object.values(WARNA).forEach(w => { w[0] = C(w[0]); w[1] = C(w[1]); w[2] = C(w[2]); });
 const SUAS = [[0, 'polos'], [HOOK - .02, 'polos'], [HOOK, 'badai'], [F[0] - .32, 'badai'], [F[0] - .3, 'polos'], [F[2] - .4, 'polos'], [F[2] + .8, 'terang'], [F[3] - .4, 'terang'], [F[3] + .9, 'mendung'], [F[4] + .5, 'mendung'], [F[5] - .3, 'badai'], [F[5] + .3, 'badai'], [F[5] + 2, 'senja'], [99, 'senja']];
 /* kamera: [t, sudut, tinggi, jarak, lensa, sasaran y]; potongan = nilai melompat */
-const SHOT = [[0, HOOK, [32, 2.2, 15.5, 36, 2.6], [24, 2.5, 13.8, 36, 2.6]], [HOOK, F[0] - .3, [58, 1.5, 11.4, 36, 2.5], [44, 2.6, 13.2, 36, 2.6]], [F[0] - .3, F[1] - .2, [18, 9, 21, 36, 2.4], [30, 3.4, 16.5, 36, 2.7]], [F[1] - .2, F[2] - .2, [30, 3.4, 16.5, 36, 2.7], [48, 2.6, 12.2, 36, 2.7]], [F[2] - .2, F[3] - .2, [128, 3.1, 13, 36, 2.7], [112, 2.4, 14.6, 36, 2.7]], [F[3] - .2, F[4] - .2, [-30, 2.7, 18, 36, 3], [-14, 3, 19.5, 36, 3.2]], [F[4] - .2, F[5] - .2, [28, 2.2, 18.5, 34, 1.7], [20, 1.9, 17, 34, 1.7]], [F[5] - .2, TUTUP, [160, 2.4, 15.5, 36, 3], [172, 2, 17, 36, 3.2]], [TUTUP, DUR + 1, [172, 2, 17, 36, 3.2], [180, 2.8, 21, 36, 3.6]]];
+const SHOT = [[0, HOOK, [32, 2.2, 15.5, 36, 2.6], [24, 2.5, 13.8, 36, 2.6]], [HOOK, F[0] - .3, [58, 2.2, 11.4, 36, 2.5], [44, 4.6, 13.2, 36, 2.5]], [F[0] - .3, F[1] - .2, [18, 9, 21, 36, 2.4], [30, 3.4, 16.5, 36, 2.7]], [F[1] - .2, F[2] - .2, [30, 3.4, 16.5, 36, 2.7], [48, 2.6, 12.2, 36, 2.7]], [F[2] - .2, F[3] - .2, [128, 3.1, 13, 36, 2.7], [112, 2.4, 14.6, 36, 2.7]], [F[3] - .2, F[4] - .2, [-30, 2.7, 18, 36, 3], [-14, 3, 19.5, 36, 3.2]], [F[4] - .2, F[5] - .2, [28, 2.2, 18.5, 34, 1.7], [20, 1.9, 17, 34, 1.7]], [F[5] - .2, TUTUP, [160, 2.4, 15.5, 36, 3], [172, 2, 17, 36, 3.2]], [TUTUP, DUR + 1, [172, 2, 17, 36, 3.2], [180, 3.2, 22.5, 36, 6.2]]];
 const FK = [['Terluas kedua di Pasaman Barat'], ['70.662 jiwa'], ['Nagari nelayan Katiagan'], ['Hutan bakau'], ['Buaya muara Batang Kinali'], ['Daerah transmigrasi']]; FK.forEach((f, i) => { const d = document.createElement('div'); d.innerHTML = `<b>${i + 1}</b><span>${f[0]}</span>`; $('#daftar').append(d); const b = document.createElement('i'); b.innerHTML = '<b></b>'; $('#bar').append(b); });
 const xh = $('#hujan').getContext('2d'), HD = []; { const r = rng(77); for (let i = 0; i < 420; i++) HD.push([r(), r(), .4 + r() * .6]); }
+{ const d = document.createElement('div'); d.innerHTML = '<span style="color:#F3A44C;margin-top:26px">Kirim ke orang Kinali!</span>'; $('#daftar').append(d); }
 const SCENE = {
   dur: DUR, sub: {font: '700 1px Inter', y: .9}, kata: [],
   audio: {vo: [], sfx: [], music: null},
-  build(tl) { const P = (k, a, b, st = .07) => { wIn(tl, $(k), a, {st}); wOut(tl, $(k), b); }; P('#h1', .15, HOOK - .15); P('#h2', HOOK + .1, F[0] - .4); F.forEach((f, i) => { const z = (F[i + 1] || TUTUP) - .25; P('#d' + (i + 1), f + .05, z, .09); P('#e' + (i + 1), f + .9, z, .07); }); },
+  build(tl) { const P = (k, a, b, st = .07) => { wIn(tl, $(k), a, {st}); wOut(tl, $(k), b); }; P('#h1', .15, HOOK - .5); P('#h2', HOOK + .1, F[0] - .8); F.forEach((f, i) => { const z = (F[i + 1] || TUTUP) - .55; P('#d' + (i + 1), f + .05, z, .09); P('#e' + (i + 1), f + .55, z, .05); }); },
   frame(t) {
     U.uT.value = t + 20; const nyata = t >= HOOK && t < F[0] - .3, mulai = (i, d = .9) => nyata ? 1 : t < HOOK ? 0 : E.io(seg(t, F[i] + .4, F[i] + .4 + d));
     const s = [mulai(0), mulai(1), mulai(2), nyata ? 1 : mulai(3)]; U.uS.value = [...s, 0, 0];
     let i = 0; while (t > SUAS[i + 1][0]) i++; const a = WARNA[SUAS[i][1]], b = WARNA[SUAS[i + 1][1]], k = E.io(seg(t, SUAS[i][0], SUAS[i + 1][0])); U.uAtas.value.copy(a[0]).lerp(b[0], k); U.uBawah.value.copy(a[1]).lerp(b[1], k); U.uLc.value.copy(a[2]).lerp(b[2], k); const kt = lerp(a[3], b[3], k), sj = lerp(+(SUAS[i][1] === 'senja'), +(SUAS[i + 1][1] === 'senja'), k); U.uKabut.value = lerp(a[4], b[4], k); U.uSenja.value = sj;
-    U.uAwan.value = s[3]; U.uBusa.value = nyata ? 1 : s[2] * .55 + s[3] * .25; U.uAmp.value = nyata ? 1.95 : t < HOOK ? .5 : lerp(.5, .78, s[0]) + .25 * s[3] * (1 - seg(t, F[4] - .6, F[4])) - .36 * E.io(seg(t, F[4] - .5, F[4] + .3)) + .2 * E.io(seg(t, F[5], F[5] + 1.5)); U.uG.value.set(t * 2.3, 0);
+    U.uAwan.value = s[3]; U.uBusa.value = nyata ? 1 : s[2] * .55 + s[3] * .25; U.uAmp.value = nyata ? 1.6 : t < HOOK ? .5 : lerp(.5, .78, s[0]) + .25 * s[3] * (1 - seg(t, F[4] - .6, F[4])) - .36 * E.io(seg(t, F[4] - .5, F[4] + .3)) + .2 * E.io(seg(t, F[5], F[5] + 1.5)); U.uG.value.set(t * 2.3, 0);
     const sh = SHOT.find(q => t < q[1]), u = (t - sh[0]) / (sh[1] - sh[0]), uu = u * .8 + E.io(u) * .2, c = sh[2].map((v, j) => lerp(v, sh[3][j], uu) * (j === 2 ? 1.64 : j === 1 ? 1.2 : 1)), hy = tinggi(0, 0, t + 20), an = (c[0] + nz(t * .4, 1) * .8) * Math.PI / 180, cx = Math.sin(an) * c[2], cz = Math.cos(an) * c[2];
     cam.fov = c[3]; cam.position.set(cx, Math.max(tinggi(cx, cz, t + 20, 6) + .9, c[1] + hy * .45 + nz(t * .7, 2) * .1), cz); cam.lookAt(0, c[4] + hy * .4, 0); cam.rotateZ((nyata ? .035 : .012) * nz(t * .8, 3)); cam.setViewOffset(W, H, 0, -130, W, H); cam.updateMatrixWorld();
     /* perahu duduk di ombak */
@@ -194,7 +195,7 @@ const SCENE = {
     /* hujan, warna film, teks */
     const hj = nyata ? 1 : seg(t, F[4] + 1.6, F[5]) * (1 - seg(t, F[5] + .4, F[5] + 1.8)); xh.clearRect(0, 0, 540, 960); if (hj > 0) { xh.strokeStyle = 'rgba(214,228,232,1)'; HD.forEach(d => { const y = ((d[1] + t * (1.9 + d[2])) % 1.15 - .1) * 960, x = ((d[0] - t * .35 + 20) % 1) * 600 - 30, l = 22 + d[2] * 46; xh.globalAlpha = hj * .1 + hj * d[2] * .16; xh.lineWidth = .6 + d[2] * .9; xh.beginPath(); xh.moveTo(x, y); xh.lineTo(x - l * .24, y + l); xh.stroke(); }); xh.globalAlpha = 1; }
     const fm = Math.max(nyata ? 1 : 0, s[3] * .7, sj); REN.domElement.style.filter = `contrast(${1 + .13 * fm}) saturate(${1.08 - .2 * fm + .3 * sj})`;
-    const cr = E.io(seg(t, 1.55, 1.95)) * (1 - seg(t, HOOK - .2, HOOK - .05)); $('#coret').style.width = 610 * cr + 'px'; $('#coret').style.opacity = cr > 0 ? 1 : 0;
+    const cr = E.io(seg(t, 1.35, 1.7)) * (1 - seg(t, HOOK - .45, HOOK - .25)); $('#coret').style.width = 610 * cr + 'px'; $('#coret').style.opacity = cr > 0 ? 1 : 0;
     $('#bar').style.opacity = seg(t, F[0], F[0] + .3) * (1 - seg(t, TUTUP - .1, TUTUP + .2)); [...$('#bar').children].forEach((e, i) => { e.firstChild.style.width = 100 * seg(t, F[i] + .1, F[i] + .9) + '%'; });
     const df = seg(t, TUTUP, TUTUP + .4); $('#daftar').style.opacity = df; [...$('#daftar').children].forEach((e, i) => { const q = E.out(seg(t, TUTUP + .1 + i * .14, TUTUP + .5 + i * .14)); e.style.opacity = q; e.style.transform = `translateY(${(1 - q) * 24}px)`; }); $('#kr').style.opacity = df;
     REN.domElement.style.opacity = 1 - .0 * df; $('#vig').style.backgroundColor = `rgba(8,16,20,${.42 * df})`;

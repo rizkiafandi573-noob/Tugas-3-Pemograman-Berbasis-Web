@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>16 Animasi Loading</title>
+<style>
+  :root { --bg:#11131a; --card:#1a1d27; --line:#2a2e3b; --txt:#f4f1ea; --dim:#8a8fa0;
+          --orange:#f59a3c; --pink:#f07a8a; --violet:#a99bff; --teal:#3cc9b0; --yellow:#ffd66b; }
+  * { box-sizing:border-box; margin:0; }
+  body { background:var(--bg); color:var(--txt); font-family:system-ui,sans-serif; padding:24px 16px 48px; }
+  h1 { font-size:clamp(28px,7vw,48px); margin-bottom:6px; }
+  h1 em { color:var(--orange); font-family:Georgia,serif; font-weight:400; }
+  p.sub { color:var(--dim); margin-bottom:20px; }
+  .grid { display:grid; grid-template-columns:repeat(4,1fr); gap:10px; max-width:720px; }
+  @media (max-width:520px){ .grid{ grid-template-columns:repeat(2,1fr);} }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:10px 10px 14px;
+          display:flex; flex-direction:column; align-items:center; gap:10px; cursor:pointer; }
+  .card:hover, .card:focus { border-color:var(--violet); outline:none; }
+  .no { align-self:flex-start; font:12px ui-monospace,monospace; color:var(--dim); }
+  .stage { width:72px; height:72px; display:grid; place-items:center; position:relative; }
+  .name { font-weight:700; }
+  .toast { position:fixed; left:50%; bottom:20px; transform:translateX(-50%); background:#fff; color:#111;
+           padding:8px 14px; border-radius:8px; font-size:14px; opacity:0; transition:.2s; }
+  .toast.on { opacity:1; }
+
+  /* 01 Comet */
+  .comet { width:60px; height:60px; border-radius:50%; border:6px solid #2a2e3b;
+           border-top-color:var(--orange); border-right-color:var(--orange); animation:spin 1s linear infinite; }
+  /* 02 Bounce */
+  .bounce { display:flex; gap:6px; }
+  .bounce i { width:12px; height:12px; border-radius:50%; background:var(--pink); animation:hop .9s ease-in-out infinite; }
+  .bounce i:nth-child(2){animation-delay:.15s;background:#e08cf0} .bounce i:nth-child(3){animation-delay:.3s;background:var(--violet)}
+  /* 03 Count */
+  .count { width:62px; height:62px; border-radius:50%; display:grid; place-items:center; font-weight:700; font-size:14px;
+           background:conic-gradient(var(--teal) calc(var(--p)*1%), #2a2e3b 0); position:relative; }
+  .count::before { content:""; position:absolute; inset:5px; border-radius:50%; background:var(--card); }
+  .count span { position:relative; }
+  /* 04 Spin */
+  .spinr { width:60px; height:60px; position:relative; animation:steps 1s steps(12) infinite; }
+  .spinr i { position:absolute; left:27px; top:0; width:6px; height:16px; border-radius:3px; background:var(--pink);
+             transform-origin:3px 30px; }
+  /* 05 Wave */
+  .wave { display:flex; gap:4px; align-items:center; height:50px; }
+  .wave i { width:5px; height:100%; border-radius:3px; background:linear-gradient(var(--orange),var(--pink));
+            animation:bar 1s ease-in-out infinite; }
+  /* 06 Tide */
+  .tide { width:60px; height:60px; border-radius:50%; border:3px solid #2a2e3b; overflow:hidden; position:relative; }
+  .tide::after { content:""; position:absolute; width:140%; height:140%; left:-20%; top:40%; border-radius:42%;
+                 background:var(--orange); animation:spin 3s linear infinite; }
+  /* 07 Matrix */
+  .matrix { display:grid; grid-template-columns:repeat(5,9px); gap:4px; }
+  .matrix i { width:9px; height:9px; border-radius:50%; background:var(--violet); animation:fade 1.4s ease-in-out infinite; }
+  /* 08 Infinity */
+  .inf { width:76px; height:40px; }
+  .inf path { fill:none; stroke-width:4; stroke-linecap:round; }
+  .inf .track { stroke:#2a2e3b; } .inf .run { stroke:var(--teal); stroke-dasharray:40 160; animation:dash 1.6s linear infinite; }
+  /* 09 Echo */
+  .echo { width:16px; height:16px; border-radius:50%; background:var(--teal); position:relative; }
+  .echo::before, .echo::after { content:""; position:absolute; inset:-4px; border-radius:50%; border:3px solid var(--teal);
+                                animation:ripple 1.6s ease-out infinite; }
+  .echo::after { animation-delay:.8s; }
+  /* 10 Rings */
+  .rings { position:relative; width:60px; height:60px; }
+  .rings i { position:absolute; border-radius:50%; border:5px solid transparent; border-top-color:var(--pink);
+             animation:spin 1.2s linear infinite; }
+  .rings i:nth-child(1){inset:0} .rings i:nth-child(2){inset:10px;border-top-color:var(--orange);animation-duration:.9s;animation-direction:reverse}
+  .rings i:nth-child(3){inset:20px;border-top-color:var(--yellow);animation-duration:.6s}
+  /* 11 Glide */
+  .glide { width:64px; height:10px; border-radius:5px; background:#2a2e3b; overflow:hidden; }
+  .glide::after { content:""; display:block; width:22px; height:100%; border-radius:5px; background:var(--orange);
+                  animation:slide 1.3s ease-in-out infinite alternate; }
+  /* 12 Sand */
+  .sand { width:0; height:0; border:18px solid transparent; border-top:26px solid var(--violet);
+          border-bottom:26px solid var(--violet); border-left-width:12px; border-right-width:12px; animation:flip 2s ease-in-out infinite; }
+  /* 13 Atom */
+  .atom { position:relative; width:64px; height:64px; }
+  .atom i { position:absolute; inset:0; border:2px solid var(--violet); border-radius:50%; transform:rotate(var(--r)) scaleX(.4); }
+  .atom b { position:absolute; inset:0; animation:spin 1.5s linear infinite; }
+  .atom b::after { content:""; position:absolute; top:-3px; left:29px; width:8px; height:8px; border-radius:50%; background:var(--pink); }
+  /* 14 Shift */
+  .shift { display:flex; gap:2px; font:900 40px system-ui; color:var(--teal); }
+  .shift span { animation:fade 1.2s ease-in-out infinite; }
+  .shift span:nth-child(2){animation-delay:.2s} .shift span:nth-child(3){animation-delay:.4s}
+  /* 15 Bloom */
+  .bloom { position:relative; width:60px; height:60px; animation:spin 4s linear infinite; }
+  .bloom i { position:absolute; left:20px; top:20px; width:20px; height:20px; border-radius:50%; background:var(--orange);
+             transform:rotate(calc(var(--i)*60deg)) translateY(-18px); animation:pulse 1.2s ease-in-out infinite;
+             animation-delay:calc(var(--i)*.2s); }
+  .bloom i:nth-child(even){ background:var(--pink); }
+  /* 16 Tiles */
+  .tiles { display:grid; grid-template-columns:repeat(2,22px); gap:6px; }
+  .tiles i { width:22px; height:22px; border-radius:5px; background:var(--orange); animation:pop 1.6s ease-in-out infinite; }
+  .tiles i:nth-child(2){animation-delay:.4s} .tiles i:nth-child(4){animation-delay:.8s;background:var(--orange)}
+  .tiles i:nth-child(3){animation-delay:1.2s;background:var(--yellow)}
+
+  @keyframes spin { to { transform:rotate(360deg); } }
+  @keyframes steps { to { transform:rotate(360deg); } }
+  @keyframes hop { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-14px)} }
+  @keyframes bar { 0%,100%{transform:scaleY(.3)} 50%{transform:scaleY(1)} }
+  @keyframes fade { 0%,100%{opacity:.2} 50%{opacity:1} }
+  @keyframes dash { to { stroke-dashoffset:-200; } }
+  @keyframes ripple { from{transform:scale(.6);opacity:1} to{transform:scale(2.6);opacity:0} }
+  @keyframes slide { to { transform:translateX(42px); } }
+  @keyframes flip { 0%,40%{transform:rotate(0)} 60%,100%{transform:rotate(180deg)} }
+  @keyframes pulse { 0%,100%{opacity:.5} 50%{opacity:1} }
+  @keyframes pop { 0%,100%{transform:scale(1)} 50%{transform:scale(.6);opacity:.5} }
+  @media (prefers-reduced-motion:reduce){ *{animation-duration:3s!important;} }
+</style>
+</head>
+<body>
+  <h1>16 Animasi <em>Loading</em></h1>
+  <p class="sub">Ketuk salah satu kotak untuk menyalin nama class-nya.</p>
+  <div class="grid" id="grid"></div>
+  <div class="toast" id="toast"></div>
+
+<script>
+  const spin = Array.from({length:12},(_,i)=>`<i style="transform:rotate(${i*30}deg);opacity:${(i+1)/12}"></i>`).join('');
+  const wave = [.5,.7,1,.6,.9,.4,.8].map((h,i)=>`<i style="animation-delay:${i*.1}s;height:${h*100}%"></i>`).join('');
+  const matrix = Array.from({length:25},(_,i)=>`<i style="animation-delay:${((i%5)+Math.floor(i/5))*.1}s"></i>`).join('');
+  const atom = [0,60,120].map(r=>`<i style="--r:${r}deg"></i>`).join('') + '<b></b>';
+  const bloom = Array.from({length:6},(_,i)=>`<i style="--i:${i}"></i>`).join('');
+  const inf = `<svg class="inf" viewBox="18 10 64 30"><path class="track" d="M25 25c0-12 20-12 25 0s25 12 25 0-20-12-25 0-25 12-25 0z"/><path class="run" d="M25 25c0-12 20-12 25 0s25 12 25 0-20-12-25 0-25 12-25 0z"/></svg>`;
+
+  const loaders = [
+    ['Comet','<div class="comet"></div>'],
+    ['Bounce','<div class="bounce"><i></i><i></i><i></i></div>'],
+    ['Count','<div class="count" id="count" style="--p:0"><span>0%</span></div>'],
+    ['Spin',`<div class="spinr">${spin}</div>`],
+    ['Wave',`<div class="wave">${wave}</div>`],
+    ['Tide','<div class="tide"></div>'],
+    ['Matrix',`<div class="matrix">${matrix}</div>`],
+    ['Infinity',inf],
+    ['Echo','<div class="echo"></div>'],
+    ['Rings','<div class="rings"><i></i><i></i><i></i></div>'],
+    ['Glide','<div class="glide"></div>'],
+    ['Sand','<div class="sand"></div>'],
+    ['Atom',`<div class="atom">${atom}</div>`],
+    ['Shift','<div class="shift"><span>›</span><span>›</span><span>›</span></div>'],
+    ['Bloom',`<div class="bloom">${bloom}</div>`],
+    ['Tiles','<div class="tiles"><i></i><i></i><i></i><i></i></div>'],
+  ];
+
+  const grid = document.getElementById('grid');
+  grid.innerHTML = loaders.map(([n,html],i)=>
+    `<div class="card" tabindex="0" data-name="${n.toLowerCase()}">
+       <span class="no">${String(i+1).padStart(2,'0')}</span>
+       <div class="stage" aria-label="Memuat">${html}</div>
+       <span class="name">${n}</span>
+     </div>`).join('');
+
+  // Angka persen untuk "Count"
+  let p = 0; const c = document.getElementById('count');
+  setInterval(()=>{ p = (p+1)%100; c.style.setProperty('--p',p); c.firstChild.textContent = p+'%'; }, 40);
+
+  const toast = document.getElementById('toast');
+  grid.addEventListener('click', e=>{
+    const card = e.target.closest('.card'); if(!card) return;
+    navigator.clipboard?.writeText(card.dataset.name);
+    toast.textContent = `Dipilih: ${card.querySelector('.name').textContent}`;
+    toast.classList.add('on'); setTimeout(()=>toast.classList.remove('on'),1400);
+  });
+</script>
+</body>
+</html>
